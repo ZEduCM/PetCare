@@ -576,3 +576,9 @@ ion-select.ion-invalid.ion-touched {
   outline-offset: -2px;
 }
 
+/* Prévia da foto no cadastro do pet. */
+.photo-field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}

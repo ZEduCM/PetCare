@@ -1,13 +1,17 @@
-import { IonButton, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTextarea } from '@ionic/react';
+import { IonButton, IonIcon, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTextarea } from '@ionic/react';
+import { cameraOutline } from 'ionicons/icons';
 import { useState, type FormEvent } from 'react';
 
-import { PET_TYPES } from '../lib/format';
+import { usePetPhotoSheet } from '../hooks/usePetPhotoSheet';
+import { PET_TYPES, typeEmoji } from '../lib/format';
 import { normalizeWeight, validatePet, type FieldErrors, type PetForm } from '../lib/validation';
 import { errorMessage } from '../services/api';
-import { createPet } from '../services/store';
+import { pickPhoto, type PhotoSource } from '../services/camera';
+import { createPet, setPetPhoto } from '../services/store';
 import type { Pet } from '../types';
 
 import { ErrorBanner } from './Feedback';
+import PetAvatar from './PetAvatar';
 import SheetModal from './SheetModal';
 
 const emptyForm: PetForm = {
@@ -27,7 +31,8 @@ function invalid(error?: string) {
 interface PetFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSaved: (pet: Pet) => void;
+  /** photoFailed: o pet foi salvo, mas o envio da foto falhou. */
+  onSaved: (pet: Pet, photoFailed: boolean) => void;
 }
 
 export default function PetFormModal({ isOpen, onClose, onSaved }: PetFormModalProps): React.JSX.Element {
@@ -35,10 +40,22 @@ export default function PetFormModal({ isOpen, onClose, onSaved }: PetFormModalP
   const [errors, setErrors] = useState<FieldErrors<PetForm>>({});
   const [apiError, setApiError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [photo, setPhoto] = useState('');
+  const openPhotoSheet = usePetPhotoSheet();
 
   function change(field: keyof PetForm, value: string | null | undefined) {
     setForm((current) => ({ ...current, [field]: value ?? '' }));
     setErrors((current) => ({ ...current, [field]: undefined }));
+  }
+
+  async function choosePhoto(source: PhotoSource) {
+    setApiError('');
+    try {
+      const picked = await pickPhoto(source);
+      if (picked) setPhoto(picked);
+    } catch (err) {
+      setApiError(errorMessage(err));
+    }
   }
 
   function close() {
@@ -69,8 +86,18 @@ export default function PetFormModal({ isOpen, onClose, onSaved }: PetFormModalP
         icon: '🐾',
         description: form.description.trim(),
       });
+      // O pet já foi salvo: uma falha na foto não desfaz o cadastro.
+      let photoFailed = false;
+      if (photo) {
+        try {
+          await setPetPhoto(pet.id, photo);
+        } catch {
+          photoFailed = true;
+        }
+      }
       setForm(emptyForm);
-      onSaved(pet);
+      setPhoto('');
+      onSaved(pet, photoFailed);
     } catch (err) {
       setApiError(errorMessage(err));
     } finally {
@@ -81,6 +108,30 @@ export default function PetFormModal({ isOpen, onClose, onSaved }: PetFormModalP
   return (
     <SheetModal isOpen={isOpen} title="Cadastrar novo pet" onClose={close} locked={saving}>
       <form className="form-grid" onSubmit={save} noValidate>
+        <div className="photo-field">
+          <PetAvatar
+            className="profile-avatar"
+            name={form.name.trim() || 'pet'}
+            photoUrl={photo}
+            emoji={typeEmoji(form.type)}
+          />
+          <IonButton
+            fill="outline"
+            size="small"
+            disabled={saving}
+            onClick={() =>
+              openPhotoSheet({
+                canRemove: Boolean(photo),
+                onChoose: (source) => void choosePhoto(source),
+                onRemove: () => setPhoto(''),
+              })
+            }
+          >
+            <IonIcon slot="start" icon={cameraOutline} aria-hidden="true" />
+            {photo ? 'Trocar foto' : 'Adicionar foto'}
+          </IonButton>
+        </div>
+
         <IonInput
           className={invalid(errors.name)}
           label="Nome *"

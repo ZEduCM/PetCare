@@ -21,11 +21,19 @@ export async function loginAsNewUser(page: Page): Promise<void> {
   await login(page, email, password);
 }
 
+/**
+ * Action sheet aberto no momento. Os fechados continuam no DOM com a classe
+ * overlay-hidden (como a janela "Foto do pet" do cadastro).
+ */
+export function openActionSheet(page: Page): Locator {
+  return page.locator('ion-action-sheet:not(.overlay-hidden)');
+}
+
 /** Escolhe uma opção num IonSelect com interface action-sheet. */
 export async function choose(page: Page, label: string, option: string | RegExp): Promise<void> {
   await page.locator('ion-select').filter({ hasText: label }).click();
-  await page.locator('ion-action-sheet').getByRole('radio', { name: option }).click();
-  await expect(page.locator('ion-action-sheet')).toBeHidden();
+  await openActionSheet(page).getByRole('radio', { name: option }).click();
+  await expect(openActionSheet(page)).toBeHidden();
 }
 
 /** Página visível no momento (o Ionic mantém as anteriores escondidas no DOM). */

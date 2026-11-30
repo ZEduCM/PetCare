@@ -15,6 +15,13 @@ mesmos compromissos.
 | Filtros, ver, concluir, editar e excluir | Filtros no topo da Agenda; toque abre os detalhes, deslizar mostra as ações |
 | `/compromissos/novo`, `/compromissos/[id]/editar` | Botão `+` na Agenda e "Editar" |
 | Botão "Sair" | Ícone de sair no topo da aba Início |
+| Foto do pet (só exibe) | "Adicionar foto" no cadastro; no perfil, tocar na foto para tirar, escolher da galeria ou remover |
+
+A foto é tirada com a câmera ou escolhida na galeria (`@capacitor/camera`),
+reduzida no app para no máximo 1024 px (JPEG) e enviada a
+`PUT /api/pets/photo`. O server guarda no Supabase Storage: sem
+`SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env` dele, o app mostra "O envio
+de fotos não está configurado." e o resto continua funcionando.
 
 ## Executar no navegador
 

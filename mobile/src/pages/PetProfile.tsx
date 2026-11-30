@@ -15,7 +15,7 @@ import { useParams } from 'react-router-dom';
 
 import { ErrorBanner, Loading, Placeholder } from '../components/Feedback';
 import PetAvatar from '../components/PetAvatar';
-import PetPhotoSheet from '../components/PetPhotoSheet';
+import { usePetPhotoSheet } from '../hooks/usePetPhotoSheet';
 import { formatAge, formatDate, formatWeight, petIcon } from '../lib/format';
 import { errorMessage } from '../services/api';
 import { pickPhoto, type PhotoSource } from '../services/camera';
@@ -37,7 +37,7 @@ export default function PetProfile(): React.JSX.Element {
   const { petId } = useParams<{ petId: string }>();
   const { pets, loaded, error } = usePetCareData();
   const pet = pets.find((item) => item.id === petId);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const openPhotoSheet = usePetPhotoSheet();
   const [saving, setSaving] = useState(false);
   const [photoError, setPhotoError] = useState('');
 
@@ -101,7 +101,13 @@ export default function PetProfile(): React.JSX.Element {
                   className="avatar-button"
                   aria-label={`Alterar foto de ${pet.name}`}
                   disabled={saving}
-                  onClick={() => setSheetOpen(true)}
+                  onClick={() =>
+                    openPhotoSheet({
+                      canRemove: Boolean(pet.photoUrl),
+                      onChoose: (source) => void choosePhoto(source),
+                      onRemove: removePhoto,
+                    })
+                  }
                 >
                   {saving ? <IonSpinner name="crescent" /> : <IonIcon icon={cameraOutline} aria-hidden="true" />}
                 </button>
@@ -120,14 +126,6 @@ export default function PetProfile(): React.JSX.Element {
               <Detail icon={scaleOutline} label="Peso" value={formatWeight(pet.weight)} />
               <Detail icon={medkitOutline} label="Próxima vacina" value={formatDate(pet.vaccine) || 'Não informada'} />
             </div>
-
-            <PetPhotoSheet
-              isOpen={sheetOpen}
-              canRemove={Boolean(pet.photoUrl)}
-              onDismiss={() => setSheetOpen(false)}
-              onChoose={(source) => void choosePhoto(source)}
-              onRemove={removePhoto}
-            />
 
             <section className="about">
               <h2>Sobre {pet.name}</h2>
