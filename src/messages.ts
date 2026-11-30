@@ -22,4 +22,7 @@ export const messages = {
   shortTitle: "Title must be at least 3 characters.",
   invalidCategory: "Choose a valid category.",
   invalidPetType: "Choose a valid pet type.",
+  invalidPhoto: "Send a JPEG, PNG or WebP image.",
+  photoTooLarge: "The photo must be at most 2 MB.",
+  photoStorageUnavailable: "Photo storage is not configured.",
 } as const;

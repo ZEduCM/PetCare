@@ -12,6 +12,13 @@ export class ConflictError extends Error {
   }
 }
 
+export class ServiceUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ServiceUnavailableError";
+  }
+}
+
 export class UnauthorizedError extends Error {
   constructor(message: string) {
     super(message);

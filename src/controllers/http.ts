@@ -3,6 +3,7 @@ import { messages } from "@/messages";
 import {
   ConflictError,
   NotFoundError,
+  ServiceUnavailableError,
   UnauthorizedError,
 } from "@/usecases/errors";
 import { ValidationError } from "@/validators/validation-error";
@@ -55,6 +56,11 @@ export const conflict = (message: string): HttpResponse => ({
   body: { message },
 });
 
+export const serviceUnavailable = (message: string): HttpResponse => ({
+  statusCode: 503,
+  body: { message },
+});
+
 export const serverError = (): HttpResponse => ({
   statusCode: 500,
   body: { message: messages.unexpectedError },
@@ -65,6 +71,9 @@ export function errorResponse(error: unknown): HttpResponse {
   if (error instanceof NotFoundError) return notFound(error.message);
   if (error instanceof ConflictError) return conflict(error.message);
   if (error instanceof UnauthorizedError) return unauthorized(error.message);
+  if (error instanceof ServiceUnavailableError) {
+    return serviceUnavailable(error.message);
+  }
 
   console.error(error);
   return serverError();
