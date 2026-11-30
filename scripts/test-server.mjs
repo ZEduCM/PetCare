@@ -23,6 +23,10 @@ const server = spawn(
       DATABASE_URI: database.url,
       DATABASE_SSL: "false",
       CLARITY_PROJECT_ID: "",
+      // Fotos gravadas no banco PGlite, sem Supabase.
+      PET_PHOTOS_INLINE: "true",
+      SUPABASE_URL: "",
+      SUPABASE_SECRET_KEY: "",
     },
   },
 );
