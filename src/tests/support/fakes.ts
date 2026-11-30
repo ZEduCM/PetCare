@@ -1,6 +1,7 @@
-import type { Appointment, Pet, Session, User } from "@/entities";
+import type { Appointment, Pet, PetPhoto, Session, User } from "@/entities";
 import type { AppointmentRepository } from "@/usecases/ports/appointment-repository";
 import type { PasswordHasher } from "@/usecases/ports/password-hasher";
+import type { PetPhotoStorage } from "@/usecases/ports/pet-photo-storage";
 import type { PetRepository } from "@/usecases/ports/pet-repository";
 import type { SessionRepository } from "@/usecases/ports/session-repository";
 import type { UserRepository } from "@/usecases/ports/user-repository";
@@ -57,6 +58,23 @@ export class InMemoryPetRepository implements PetRepository {
     this.pets = this.pets.map((item) =>
       item.id === pet.id && item.ownerId === pet.ownerId ? pet : item,
     );
+  }
+}
+
+export class InMemoryPetPhotoStorage implements PetPhotoStorage {
+  saved: { petId: string; url: string }[] = [];
+  removed: string[] = [];
+  failRemove = false;
+
+  async save(petId: string, photo: PetPhoto) {
+    const url = `https://photos.test/${petId}/${this.saved.length + 1}.${photo.extension}`;
+    this.saved.push({ petId, url });
+    return url;
+  }
+
+  async remove(url: string) {
+    if (this.failRemove) throw new Error("storage offline");
+    this.removed.push(url);
   }
 }
 
