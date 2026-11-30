@@ -1,17 +1,8 @@
-import {
-  IonBackButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonPage,
-  IonSpinner,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/react';
+import { IonContent, IonIcon, IonPage, IonSpinner } from '@ionic/react';
 import { cameraOutline, medkitOutline, pawOutline, scaleOutline } from 'ionicons/icons';
 import { useParams } from 'react-router-dom';
 
+import AppHeader from '../components/AppHeader';
 import { ErrorBanner, Loading, Placeholder } from '../components/Feedback';
 import PetAvatar from '../components/PetAvatar';
 import { useBusyTask } from '../hooks/useBusyTask';
@@ -55,14 +46,7 @@ export default function PetProfile(): React.JSX.Element {
 
   return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonBackButton defaultHref="/tabs/pets" text="Voltar" />
-          </IonButtons>
-          <IonTitle>{pet?.name ?? 'Perfil do pet'}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+      <AppHeader backHref="/tabs/pets" />
 
       <IonContent className="ion-padding">
         <ErrorBanner message={error} retrying={retrying} onRetry={refresh} />

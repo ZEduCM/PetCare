@@ -3,7 +3,6 @@ import {
   IonContent,
   IonFab,
   IonFabButton,
-  IonHeader,
   IonIcon,
   IonItem,
   IonLabel,
@@ -11,13 +10,12 @@ import {
   IonPage,
   IonRefresher,
   IonRefresherContent,
-  IonTitle,
-  IonToolbar,
   useIonToast,
 } from '@ionic/react';
 import { add } from 'ionicons/icons';
 import { useState } from 'react';
 
+import AppHeader from '../components/AppHeader';
 import { ErrorBanner, Loading, Placeholder } from '../components/Feedback';
 import PetAvatar from '../components/PetAvatar';
 import PetFormModal from '../components/PetFormModal';
@@ -34,11 +32,7 @@ export default function Pets(): React.JSX.Element {
 
   return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>Pets</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+      <AppHeader />
 
       <IonContent className="ion-padding with-fab">
         <IonRefresher

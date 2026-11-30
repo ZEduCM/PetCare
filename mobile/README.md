@@ -14,7 +14,7 @@ mesmos compromissos.
 | `/pets/[petId]` | Perfil do pet (toque no pet) |
 | Filtros, ver, concluir, editar e excluir | Filtros no topo da Agenda; toque abre os detalhes, deslizar mostra as ações |
 | `/compromissos/novo`, `/compromissos/[id]/editar` | Botão `+` na Agenda e "Editar" |
-| Botão "Sair" | Ícone de sair no topo da aba Início |
+| Botão "Sair" | Ícone de sair no cabeçalho, igual em todas as telas |
 | Foto do pet (só exibe) | "Adicionar foto" no cadastro; no perfil, tocar na foto para tirar, escolher da galeria ou remover |
 
 A foto é tirada com a câmera ou escolhida na galeria (`@capacitor/camera`),

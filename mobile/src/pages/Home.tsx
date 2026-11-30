@@ -1,32 +1,18 @@
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonList,
-  IonPage,
-  IonRefresher,
-  IonRefresherContent,
-  IonTitle,
-  IonToolbar,
-  useIonAlert,
-} from '@ionic/react';
-import { logOutOutline, paw } from 'ionicons/icons';
+import { IonContent, IonList, IonPage, IonRefresher, IonRefresherContent } from '@ionic/react';
 import { useState } from 'react';
 
+import AppHeader from '../components/AppHeader';
 import AppointmentDetails from '../components/AppointmentDetails';
 import { AppointmentItem } from '../components/AppointmentItem';
 import { ErrorBanner, Loading, Placeholder } from '../components/Feedback';
 import SheetModal from '../components/SheetModal';
 import { useAppointmentActions } from '../hooks/useAppointmentActions';
 import { formatDate, sortByDateTime, summaryItems, upcoming, type SummaryItem } from '../lib/format';
-import { logout, useUserName } from '../services/session';
+import { useUserName } from '../services/session';
 import { refresh, usePetCareData } from '../services/store';
 
 export default function Home(): React.JSX.Element {
   const userName = useUserName();
-  const [presentAlert] = useIonAlert();
   const { pets, appointments, loaded, fetching, retrying, error } = usePetCareData();
   const loading = fetching && !loaded;
   // Tentando de novo sem nada carregado: o cartão de carregamento basta.
@@ -41,17 +27,6 @@ export default function Home(): React.JSX.Element {
   const next = upcoming(appointments, 3);
   const firstName = userName?.split(' ')[0];
 
-  function confirmLogout() {
-    presentAlert({
-      header: 'Sair do PetCare',
-      message: 'Deseja encerrar a sessão neste aparelho?',
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        { text: 'Sair', role: 'confirm', handler: () => void logout() },
-      ],
-    });
-  }
-
   function openSummary(item: SummaryItem) {
     setSummary(item);
     setSummaryOpen(true);
@@ -59,23 +34,7 @@ export default function Home(): React.JSX.Element {
 
   return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>
-            <span className="brand-title">
-              <span className="brand-badge" aria-hidden="true">
-                <IonIcon icon={paw} />
-              </span>
-              PetCare
-            </span>
-          </IonTitle>
-          <IonButtons slot="end">
-            <IonButton onClick={confirmLogout} aria-label="Sair">
-              <IonIcon slot="icon-only" icon={logOutOutline} aria-hidden="true" />
-            </IonButton>
-          </IonButtons>
-        </IonToolbar>
-      </IonHeader>
+      <AppHeader />
 
       <IonContent className="ion-padding">
         <IonRefresher

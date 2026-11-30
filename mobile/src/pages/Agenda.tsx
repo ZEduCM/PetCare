@@ -2,7 +2,6 @@ import {
   IonContent,
   IonFab,
   IonFabButton,
-  IonHeader,
   IonIcon,
   IonLabel,
   IonList,
@@ -11,13 +10,13 @@ import {
   IonRefresherContent,
   IonSegment,
   IonSegmentButton,
-  IonTitle,
   IonToolbar,
   useIonRouter,
 } from '@ionic/react';
 import { add } from 'ionicons/icons';
 import { useMemo, useState } from 'react';
 
+import AppHeader from '../components/AppHeader';
 import AppointmentDetails from '../components/AppointmentDetails';
 import { SlidingAppointmentItem } from '../components/AppointmentItem';
 import { ErrorBanner, Loading, Placeholder } from '../components/Feedback';
@@ -55,10 +54,7 @@ export default function Agenda(): React.JSX.Element {
 
   return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>Agenda</IonTitle>
-        </IonToolbar>
+      <AppHeader>
         <IonToolbar>
           <IonSegment
             scrollable
@@ -73,7 +69,7 @@ export default function Agenda(): React.JSX.Element {
             ))}
           </IonSegment>
         </IonToolbar>
-      </IonHeader>
+      </AppHeader>
 
       <IonContent className="ion-padding with-fab">
         <IonRefresher

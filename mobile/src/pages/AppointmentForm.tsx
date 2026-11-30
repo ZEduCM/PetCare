@@ -1,9 +1,6 @@
 import {
-  IonBackButton,
   IonButton,
-  IonButtons,
   IonContent,
-  IonHeader,
   IonIcon,
   IonInput,
   IonPage,
@@ -11,8 +8,6 @@ import {
   IonSelectOption,
   IonSpinner,
   IonTextarea,
-  IonTitle,
-  IonToolbar,
   useIonRouter,
   useIonToast,
 } from '@ionic/react';
@@ -20,6 +15,7 @@ import { saveOutline } from 'ionicons/icons';
 import { useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 
+import AppHeader from '../components/AppHeader';
 import { ErrorBanner, Loading, Placeholder } from '../components/Feedback';
 import { CATEGORIES, petIcon } from '../lib/format';
 import { validateAppointment, type FieldErrors } from '../lib/validation';
@@ -53,14 +49,7 @@ export default function AppointmentForm(): React.JSX.Element {
 
   return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonBackButton defaultHref="/tabs/agenda" text="Voltar" />
-          </IonButtons>
-          <IonTitle>{editing ? 'Editar compromisso' : 'Novo compromisso'}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+      <AppHeader backHref="/tabs/agenda" />
 
       <IonContent className="ion-padding">
         <section className="page-intro">
