@@ -19,9 +19,8 @@ mesmos compromissos.
 
 A foto é tirada com a câmera ou escolhida na galeria (`@capacitor/camera`),
 reduzida no app para no máximo 1024 px (JPEG) e enviada a
-`PUT /api/pets/photo`. O server guarda no Supabase Storage: sem
-`SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env` dele, o app mostra "O envio
-de fotos não está configurado." e o resto continua funcionando.
+`PUT /api/pets/photo`. O server guarda no Supabase Storage (veja
+[Fotos dos pets](#fotos-dos-pets-supabase-storage)).
 
 ## Executar no navegador
 
@@ -44,23 +43,107 @@ Conta de demonstração: `demo@petcare.com` / `petcare123`.
 
 ## Gerar o app Android
 
-No aparelho não existe o proxy do Vite: informe o endereço do PetCare
-publicado (HTTPS) em `VITE_API_URL`, por exemplo num `.env.production.local`:
+No aparelho não existe o proxy do Vite: o endereço do PetCare vai em
+`VITE_API_URL`, no `.env.production.local`. Ele fica gravado na build, então,
+ao trocar, gere o app de novo (passo 2).
+
+| Onde o app roda | `VITE_API_URL` |
+|---|---|
+| Emulador | `http://10.0.2.2:3001` (`10.0.2.2` é o computador visto de dentro do emulador) |
+| Celular na mesma Wi-Fi do computador | `http://<IP-do-computador>:3001` (o IP aparece em `ip -4 addr`) |
+| Celular pelo cabo, se a Wi-Fi isolar os aparelhos (não testado) | `http://localhost:3001`, depois de `adb reverse tcp:3001 tcp:3001` |
+| Qualquer lugar | `https://seu-petcare.vercel.app` (PetCare publicado) |
+
+O app aceita `http://`: o `server.cleartext` do `capacitor.config.ts` faz o
+`cap sync` liberar esse tráfego no Android. No app, o `fetch` passa pelo HTTP
+nativo do Capacitor (`CapacitorHttp` e `CapacitorCookies`): não há CORS e o
+cookie de sessão fica guardado no Android. Sem `VITE_API_URL`, o app avisa que
+falta o endereço.
+
+### 1. Subir a API (PetCare) em modo desenvolvimento
 
 ```bash
-VITE_API_URL=https://seu-petcare.vercel.app
+cd ..                          # raiz do repositório
+npm run dev -- -p 3001
 ```
+
+Por `http://`, use sempre `npm run dev`. Em produção (`npm start`) o cookie de
+sessão vem com `Secure`, o Android não o envia por `http://` e o app volta
+para o login logo depois de entrar. O `npm run dev` usa o banco do `.env` da
+raiz.
+
+### 2. Gerar o app
 
 ```bash
 npm run build
 npx cap sync android
-npx cap open android        # abre no Android Studio (ou: npx cap run android)
+cd android && ./gradlew assembleDebug && cd ..
 ```
 
-No app, o `fetch` passa pelo HTTP nativo do Capacitor (`CapacitorHttp` e
-`CapacitorCookies` em `capacitor.config.ts`): não há CORS e o cookie de sessão
-fica guardado no Android. Sem `VITE_API_URL`, o app avisa que falta o
-endereço. Um servidor `http://` (sem TLS) é bloqueado pelo Android por padrão.
+O APK fica em `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+### 3a. Rodar no emulador
+
+```bash
+emulator -list-avds              # nomes dos emuladores (ex.: petcare)
+emulator -avd petcare &
+adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n com.educm.petcare/.MainActivity
+```
+
+- A galeria do emulador começa vazia. Para pôr uma foto:
+  `adb push foto.jpg /sdcard/Pictures/` e
+  `adb shell content call --uri content://media --method scan_volume --arg external_primary`.
+- A câmera do emulador mostra uma cena virtual: toque no obturador e no ✓.
+
+### 3b. Rodar no celular
+
+1. No celular (uma vez só): em Configurações > Sobre o telefone, toque 7 vezes
+   em "Número da versão". Em Opções do desenvolvedor, ligue "Depuração USB".
+2. Ligue o cabo e aceite "Permitir depuração USB". `adb devices` deve mostrar
+   o celular como `device` (se aparecer `unauthorized`, aceite na tela dele).
+3. Ajuste o `VITE_API_URL` (tabela acima) e refaça o passo 2.
+4. Instale e abra. Com o emulador também ligado, indique o aparelho com `-s`:
+
+   ```bash
+   adb -s <código-do-celular> install -r android/app/build/outputs/apk/debug/app-debug.apk
+   adb -s <código-do-celular> shell am start -n com.educm.petcare/.MainActivity
+   ```
+
+Sem cabo, dá para copiar o `app-debug.apk` para o celular e abrir lá
+(permitindo instalar de fontes desconhecidas). O app precisa de Android 7.0 ou
+mais novo.
+
+Atalhos: `npx cap run android` escolhe o aparelho e faz os passos 2 e 3;
+`npx cap open android` abre no Android Studio (botão ▶).
+
+### Fotos dos pets (Supabase Storage)
+
+O server precisa de `SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env` da raiz.
+Sem elas, o app mostra "O envio de fotos não está configurado." e o resto
+continua funcionando.
+
+1. `SUPABASE_URL`: `https://<project-ref>.supabase.co`. O `<project-ref>` é o
+   que vem depois de `postgres.` no usuário do `DATABASE_URI`.
+2. `SUPABASE_SECRET_KEY`: painel do Supabase > Project Settings > API Keys >
+   Secret keys (`sb_secret_...`; a `service_role` também serve). Cole direto no
+   `.env` e nunca no app.
+3. Na raiz, rode `npm run db:setup`. Ele cria o bucket público `pet-photos` e a
+   coluna `photo_url`, e pode ser repetido sem apagar dados.
+4. Reinicie o `npm run dev -- -p 3001`. O app não precisa ser gerado de novo.
+
+Na Vercel, cadastre as mesmas duas variáveis.
+
+### Problemas comuns
+
+| Sintoma | O que fazer |
+|---|---|
+| Entra e volta para o login | O server está em produção: use `npm run dev` |
+| "Não foi possível conectar" | Confira o server na porta 3001, o `VITE_API_URL` e se celular e computador estão na mesma Wi-Fi |
+| "O envio de fotos não está configurado." | Veja [Fotos dos pets](#fotos-dos-pets-supabase-storage) |
+| A lista de pets dá erro depois de atualizar o código | Rode `npm run db:setup` na raiz (coluna `photo_url`) |
+| Ver o console e a rede do app | Com o aparelho no `adb`, abra `chrome://inspect` no Chrome do computador |
 
 ## Testes
 
