@@ -15,13 +15,14 @@ export interface PetProps {
   vaccine: string;
   icon: string;
   description: string;
+  photoUrl: string;
 }
 
 export type PetData = Pick<
   PetProps,
   "ownerId" | "name" | "type" | "breed" | "age" | "weight"
 > &
-  Partial<Pick<PetProps, "id" | "vaccine" | "icon" | "description">>;
+  Partial<Pick<PetProps, "id" | "vaccine" | "icon" | "description" | "photoUrl">>;
 
 export type PetJSON = Omit<PetProps, "ownerId">;
 
@@ -66,6 +67,7 @@ const validator = new ZodValidator(
       .optional()
       .transform((icon) => icon || DEFAULT_ICON),
     description: z.string().trim().default(""),
+    photoUrl: z.string().default(""),
   }),
 );
 
@@ -116,6 +118,14 @@ export class Pet {
     return this.props.description;
   }
 
+  get photoUrl() {
+    return this.props.photoUrl;
+  }
+
+  changePhoto(photoUrl: string) {
+    this.props.photoUrl = photoUrl;
+  }
+
   toJSON(): PetJSON {
     return {
       id: this.id,
@@ -127,6 +137,7 @@ export class Pet {
       vaccine: this.vaccine,
       icon: this.icon,
       description: this.description,
+      photoUrl: this.photoUrl,
     };
   }
 }

@@ -61,7 +61,7 @@ async function request<T>(
   return response.json();
 }
 
-export type PetInput = Omit<Pet, "id" | "vaccine"> & {
+export type PetInput = Omit<Pet, "id" | "vaccine" | "photoUrl"> & {
   vaccine?: string;
 };
 

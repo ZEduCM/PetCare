@@ -25,6 +25,9 @@ create table if not exists pets (
   description text not null default ''
 );
 
+-- URL pública da foto no Supabase Storage ('' quando o pet não tem foto).
+alter table pets add column if not exists photo_url text not null default '';
+
 create table if not exists appointments (
   id uuid primary key default gen_random_uuid(),
   pet_id uuid not null references pets (id) on delete cascade,

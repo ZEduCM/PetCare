@@ -52,6 +52,12 @@ export class InMemoryPetRepository implements PetRepository {
   async create(pet: Pet) {
     this.pets.push(pet);
   }
+
+  async updatePhoto(pet: Pet) {
+    this.pets = this.pets.map((item) =>
+      item.id === pet.id && item.ownerId === pet.ownerId ? pet : item,
+    );
+  }
 }
 
 export class InMemoryAppointmentRepository implements AppointmentRepository {
