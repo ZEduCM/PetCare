@@ -68,3 +68,11 @@ export const PNG_1X1 = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
   'base64',
 );
+
+/**
+ * Campo do formulário pelo rótulo, sem a cópia temporária (`cloned-input`) que
+ * o Ionic cria enquanto rola a tela até o campo focado (scroll assist).
+ */
+export function field(scope: Locator, label: string): Locator {
+  return scope.getByLabel(label, { exact: true }).and(scope.locator('input:not(.cloned-input)'));
+}

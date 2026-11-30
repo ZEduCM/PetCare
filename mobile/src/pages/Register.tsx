@@ -1,9 +1,20 @@
-import { IonButton, IonContent, IonIcon, IonInput, IonPage, IonRouterLink, IonSpinner } from '@ionic/react';
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonInput,
+  IonPage,
+  IonRouterLink,
+  IonSpinner,
+  useIonRouter,
+  useIonToast,
+} from '@ionic/react';
 import { paw } from 'ionicons/icons';
 import { useState, type FormEvent } from 'react';
 
 import { validateRegister, type RegisterForm } from '../lib/validation';
 import { api, errorMessage } from '../services/api';
+import { login } from '../services/session';
 
 const emptyForm: RegisterForm = { name: '', email: '', password: '', confirmPassword: '' };
 
@@ -12,6 +23,8 @@ export default function Register(): React.JSX.Element {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
+  const router = useIonRouter();
+  const [presentToast] = useIonToast();
 
   function change(field: keyof RegisterForm, value: string | null | undefined) {
     setForm((current) => ({ ...current, [field]: value ?? '' }));
@@ -25,13 +38,25 @@ export default function Register(): React.JSX.Element {
     setError(invalid);
     if (invalid) return;
 
+    const email = form.email.trim().toLowerCase();
     setLoading(true);
     try {
-      const result = await api.register(form.name.trim(), form.email.trim().toLowerCase(), form.password);
-      setSuccess(result.message);
-      setForm(emptyForm);
+      await api.register(form.name.trim(), email, form.password);
     } catch (err) {
       setError(errorMessage(err));
+      setLoading(false);
+      return;
+    }
+
+    // A conta existe: entra direto com o mesmo e-mail e senha.
+    try {
+      await login(email, form.password);
+      setForm(emptyForm);
+      void presentToast({ message: 'Conta criada! Você já entrou no PetCare.', duration: 2500, position: 'top' });
+      router.navigateRoot('/tabs/inicio');
+    } catch {
+      setForm(emptyForm);
+      setSuccess('Conta criada, mas não foi possível entrar agora.');
     } finally {
       setLoading(false);
     }

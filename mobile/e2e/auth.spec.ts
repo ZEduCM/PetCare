@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { activePage, demo, login, openModal } from './support';
+import { activePage, field, demo, login, openModal } from './support';
 
 test('refuses wrong credentials with a translated message', async ({ page }) => {
   await page.goto('/login');
@@ -53,16 +53,35 @@ test('creates an account', async ({ page }) => {
   const register = activePage(page);
   await expect(register.getByRole('heading', { name: 'Criar conta' })).toBeVisible();
 
-  await register.getByLabel('Nome completo').fill('Bruno Tutor');
-  await register.getByLabel('E-mail', { exact: true }).fill(`bruno-${crypto.randomUUID()}@petcare.com`);
-  await register.getByLabel('Senha', { exact: true }).fill('12345678');
-  await register.getByLabel('Confirmar senha').fill('87654321');
+  await field(register, 'Nome completo').fill('Bruno Tutor');
+  await field(register, 'E-mail').fill(`bruno-${crypto.randomUUID()}@petcare.com`);
+  await field(register, 'Senha').fill('12345678');
+  await field(register, 'Confirmar senha').fill('87654321');
   await register.getByRole('button', { name: 'Criar conta' }).click();
   await expect(register.getByRole('alert')).toHaveText('As senhas não coincidem.');
 
-  await register.getByLabel('Confirmar senha').fill('12345678');
+  await field(register, 'Confirmar senha').fill('12345678');
   await register.getByRole('button', { name: 'Criar conta' }).click();
-  await expect(register.getByRole('status')).toContainText('Usuário cadastrado com sucesso!');
+
+  // O cadastro já entra no app.
+  await expect(page.getByRole('heading', { name: 'Meu painel' })).toBeVisible();
+  await expect(page.getByText('OLÁ, BRUNO')).toBeVisible();
+  await expect(page.getByText('Conta criada! Você já entrou no PetCare.')).toBeVisible();
+});
+
+test('keeps the new account when the automatic login fails', async ({ page }) => {
+  await page.route('**/api/auth/login', (route) => route.abort('internetdisconnected'));
+  await page.goto('/cadastro');
+  const register = activePage(page);
+
+  await field(register, 'Nome completo').fill('Carla Tutora');
+  await field(register, 'E-mail').fill(`carla-${crypto.randomUUID()}@petcare.com`);
+  await field(register, 'Senha').fill('12345678');
+  await field(register, 'Confirmar senha').fill('12345678');
+  await register.getByRole('button', { name: 'Criar conta' }).click();
+
+  await expect(register.getByRole('status')).toContainText('Conta criada, mas não foi possível entrar agora.');
+  await expect(register.getByRole('link', { name: 'Ir para o login' })).toBeVisible();
 });
 
 test('shows a not found page for unknown routes', async ({ page }) => {
