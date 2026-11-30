@@ -54,6 +54,12 @@ npm run build
 npm start
 ```
 
+## App mobile
+
+A versão Android (Ionic React e Capacitor) fica em [`mobile/`](mobile/README.md)
+e usa esta mesma API. Ela tem dependências e comandos próprios: rode
+`npm install` e os demais comandos dentro de `mobile/`.
+
 ## API
 
 | Método | Endpoint | Função |
