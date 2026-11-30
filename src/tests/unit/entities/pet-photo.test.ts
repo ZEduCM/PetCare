@@ -5,8 +5,17 @@ import { ValidationError } from "@/validators/validation-error";
 
 const jpeg = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
 
+// Primeiros bytes de cada formato ("assinatura").
+const signatures: Record<string, number[]> = {
+  "image/jpeg": [0xff, 0xd8, 0xff],
+  "image/png": [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+  "image/webp": [...Buffer.from("RIFF"), 0, 0, 0, 0, ...Buffer.from("WEBP")],
+};
+
 function dataUrl(type: string, bytes: number) {
-  return `data:${type};base64,${Buffer.alloc(bytes, 1).toString("base64")}`;
+  const data = Buffer.alloc(bytes, 1);
+  Buffer.from(signatures[type]).copy(data);
+  return `data:${type};base64,${data.toString("base64")}`;
 }
 
 describe("PetPhoto", { tags: ["RF-04"] }, () => {
@@ -23,7 +32,7 @@ describe("PetPhoto", { tags: ["RF-04"] }, () => {
     ["image/png", "png"],
     ["image/webp", "webp"],
   ])("aceita %s", (type, extension) => {
-    expect(PetPhoto.fromDataUrl(dataUrl(type, 4)).extension).toBe(extension);
+    expect(PetPhoto.fromDataUrl(dataUrl(type, 16)).extension).toBe(extension);
   });
 
   test.each([
@@ -32,6 +41,14 @@ describe("PetPhoto", { tags: ["RF-04"] }, () => {
     "data:image/png;base64,",
     "data:image/png;base64,@@@",
   ])("recusa %j", (value) => {
+    expect(() => PetPhoto.fromDataUrl(value)).toThrow(new ValidationError(messages.invalidPhoto));
+  });
+
+  test.each([
+    ["PNG declarado com bytes de JPEG", `data:image/png;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0]).toString("base64")}`],
+    ["JPEG declarado com texto", `data:image/jpeg;base64,${Buffer.from("<html>oi</html>").toString("base64")}`],
+    ["WebP sem a marca WEBP", `data:image/webp;base64,${Buffer.from("RIFF0000AVI LIST").toString("base64")}`],
+  ])("recusa bytes que não batem com o tipo: %s", (_label, value) => {
     expect(() => PetPhoto.fromDataUrl(value)).toThrow(new ValidationError(messages.invalidPhoto));
   });
 

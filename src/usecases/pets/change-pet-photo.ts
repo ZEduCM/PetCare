@@ -30,16 +30,26 @@ export class ChangePetPhoto implements UseCase<ChangePetPhotoInput, Pet> {
     const oldUrl = pet.photoUrl;
 
     pet.changePhoto(newUrl);
-    await this.pets.updatePhoto(pet);
+    try {
+      await this.pets.updatePhoto(pet);
+    } catch (error) {
+      // O pet continua com a foto antiga: a nova não pode ficar no bucket.
+      pet.changePhoto(oldUrl);
+      if (newUrl) await this.removeQuietly(newUrl);
+      throw error;
+    }
 
     // A foto antiga só sai depois que o pet aponta para a nova.
-    if (oldUrl && oldUrl !== newUrl) {
-      try {
-        await this.storage.remove(oldUrl);
-      } catch (error) {
-        this.logError(error);
-      }
-    }
+    if (oldUrl && oldUrl !== newUrl) await this.removeQuietly(oldUrl);
     return pet;
+  }
+
+  /** Apaga o arquivo na melhor tentativa: uma falha só vai para o log. */
+  private async removeQuietly(url: string) {
+    try {
+      await this.storage.remove(url);
+    } catch (error) {
+      this.logError(error);
+    }
   }
 }

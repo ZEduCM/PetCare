@@ -34,7 +34,8 @@ if (SUPABASE_URL && SUPABASE_SECRET_KEY) {
   });
   const { error } = await supabase.storage.createBucket("pet-photos", {
     public: true,
-    fileSizeLimit: "2MB",
+    // Igual a PetPhoto.MAX_BYTES (2 MiB), em bytes: "2MB" seriam 2.000.000.
+    fileSizeLimit: 2 * 1024 * 1024,
     allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
   });
   const alreadyExists =

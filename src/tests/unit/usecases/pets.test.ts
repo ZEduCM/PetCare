@@ -137,4 +137,14 @@ describe("ChangePetPhoto", { tags: ["RF-02", "RF-09"] }, () => {
     expect(pet.photoUrl).toBe(`https://photos.test/${luna.id}/1.jpg`);
     expect(logError).toHaveBeenCalledTimes(1);
   });
+
+  test("falha ao gravar no banco apaga a foto nova e mantém a antiga", async () => {
+    const { pets, storage, changePhoto, luna } = photoSetup("https://photos.test/old.jpg");
+    vi.spyOn(pets, "updatePhoto").mockRejectedValue(new Error("db offline"));
+
+    await expect(changePhoto.execute({ userId: "user-1", id: luna.id, photo: jpeg })).rejects.toThrow("db offline");
+
+    expect(storage.removed).toEqual([`https://photos.test/${luna.id}/1.jpg`]);
+    expect((await pets.findById("user-1", luna.id))?.photoUrl).toBe("https://photos.test/old.jpg");
+  });
 });
