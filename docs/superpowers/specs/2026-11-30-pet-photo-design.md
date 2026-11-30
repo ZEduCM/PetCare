@@ -152,12 +152,18 @@ Escolhida: **A**, pela pessoa dona do projeto.
 
 ### App (`mobile/`)
 
-- Dependência `@capacitor/camera` 8.x. Depois, `npx cap sync android`.
-  As permissões Android seguem o README do plugin para a versão instalada.
-- Opções da foto: JPEG, `quality` em torno de 70 e lado maior com até
-  1024 px, para o corpo ficar bem abaixo do limite. O resultado vem como
-  data URL. No navegador (`npm run dev` e testes e2e),
-  `webUseInput: true` abre o seletor de arquivo comum.
+- Dependência `@capacitor/camera` 8.x (8.2.7 na data deste documento).
+  Depois, `npx cap sync android`. Desde a 8.1, `getPhoto` está obsoleta:
+  usar `Camera.takePhoto` e `Camera.chooseFromGallery`. Pelo README do
+  plugin, o Android não precisa de permissão nova (só `saveToGallery`, que
+  não é usado), e a galeria abre o Photo Picker do sistema.
+- A API nova não devolve data URL, e as opções de tamanho e qualidade do
+  plugin só valem no aparelho. Por isso o app redimensiona a imagem ele
+  mesmo, igual no aparelho e no navegador: carrega o `webPath` do resultado
+  num `<img>`, desenha num `<canvas>` com o lado maior de até 1024 px e
+  exporta `image/jpeg` com qualidade 0,7. O corpo fica bem abaixo do
+  limite. No navegador (`npm run dev` e testes e2e), `webUseInput: true`
+  abre o seletor de arquivo comum.
 - A escolha entre "Tirar foto", "Escolher da galeria", "Remover foto"
   (só quando há foto) e "Cancelar" usa `IonActionSheet`, igual no cadastro
   e no perfil.
