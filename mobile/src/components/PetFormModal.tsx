@@ -2,6 +2,7 @@ import { IonButton, IonIcon, IonInput, IonSelect, IonSelectOption, IonSpinner, I
 import { cameraOutline } from 'ionicons/icons';
 import { useState, type FormEvent } from 'react';
 
+import { useBusyTask } from '../hooks/useBusyTask';
 import { usePetPhotoSheet } from '../hooks/usePetPhotoSheet';
 import { PET_TYPES, typeEmoji } from '../lib/format';
 import { normalizeWeight, validatePet, type FieldErrors, type PetForm } from '../lib/validation';
@@ -48,14 +49,16 @@ export default function PetFormModal({ isOpen, onClose, onSaved }: PetFormModalP
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
-  async function choosePhoto(source: PhotoSource) {
+  // Enquanto a foto é escolhida e reduzida, o formulário não salva.
+  const photoTask = useBusyTask();
+  const busy = saving || photoTask.busy;
+
+  function choosePhoto(source: PhotoSource) {
     setApiError('');
-    try {
+    void photoTask.run(async () => {
       const picked = await pickPhoto(source);
       if (picked) setPhoto(picked);
-    } catch (err) {
-      setApiError(errorMessage(err));
-    }
+    });
   }
 
   function close() {
@@ -67,7 +70,7 @@ export default function PetFormModal({ isOpen, onClose, onSaved }: PetFormModalP
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving) return;
+    if (busy) return;
 
     const found = validatePet(form);
     setErrors(found);
@@ -118,11 +121,11 @@ export default function PetFormModal({ isOpen, onClose, onSaved }: PetFormModalP
           <IonButton
             fill="outline"
             size="small"
-            disabled={saving}
+            disabled={busy}
             onClick={() =>
               openPhotoSheet({
                 canRemove: Boolean(photo),
-                onChoose: (source) => void choosePhoto(source),
+                onChoose: choosePhoto,
                 onRemove: () => setPhoto(''),
               })
             }
@@ -221,9 +224,9 @@ export default function PetFormModal({ isOpen, onClose, onSaved }: PetFormModalP
           onIonInput={(event) => change('description', event.detail.value)}
         />
 
-        {apiError && <ErrorBanner message={apiError} />}
+        {(apiError || photoTask.error) && <ErrorBanner message={apiError || photoTask.error} />}
 
-        <IonButton className="submit-button" type="submit" expand="block" disabled={saving} aria-busy={saving}>
+        <IonButton className="submit-button" type="submit" expand="block" disabled={busy} aria-busy={busy}>
           {saving && <IonSpinner slot="start" name="crescent" aria-hidden="true" />}
           Salvar pet
         </IonButton>

@@ -10,14 +10,13 @@ import {
   IonToolbar,
 } from '@ionic/react';
 import { cameraOutline, medkitOutline, pawOutline, scaleOutline } from 'ionicons/icons';
-import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 import { ErrorBanner, Loading, Placeholder } from '../components/Feedback';
 import PetAvatar from '../components/PetAvatar';
+import { useBusyTask } from '../hooks/useBusyTask';
 import { usePetPhotoSheet } from '../hooks/usePetPhotoSheet';
 import { formatAge, formatDate, formatWeight, petIcon } from '../lib/format';
-import { errorMessage } from '../services/api';
 import { pickPhoto, type PhotoSource } from '../services/camera';
 import { refresh, removePetPhoto, setPetPhoto, usePetCareData } from '../services/store';
 
@@ -38,39 +37,20 @@ export default function PetProfile(): React.JSX.Element {
   const { pets, loaded, error } = usePetCareData();
   const pet = pets.find((item) => item.id === petId);
   const openPhotoSheet = usePetPhotoSheet();
-  const [saving, setSaving] = useState(false);
-  const [photoError, setPhotoError] = useState('');
+  // Ocupado desde a escolha da foto até o fim do envio: um envio por vez.
+  const photoTask = useBusyTask();
 
-  /** Envia a foto (ou a remoção) sem deixar dois envios ao mesmo tempo. */
-  async function savePhoto(change: () => Promise<unknown>) {
-    if (saving) return;
-    setSaving(true);
-    try {
-      await change();
-    } catch (err) {
-      setPhotoError(errorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function choosePhoto(source: PhotoSource) {
+  function choosePhoto(source: PhotoSource) {
     if (!pet) return;
-    setPhotoError('');
-    let photo: string | null;
-    try {
-      photo = await pickPhoto(source);
-    } catch (err) {
-      setPhotoError(errorMessage(err));
-      return;
-    }
-    if (photo) await savePhoto(() => setPetPhoto(pet.id, photo));
+    void photoTask.run(async () => {
+      const photo = await pickPhoto(source);
+      if (photo) await setPetPhoto(pet.id, photo);
+    });
   }
 
   function removePhoto() {
     if (!pet) return;
-    setPhotoError('');
-    void savePhoto(() => removePetPhoto(pet.id));
+    void photoTask.run(() => removePetPhoto(pet.id));
   }
 
   return (
@@ -86,7 +66,7 @@ export default function PetProfile(): React.JSX.Element {
 
       <IonContent className="ion-padding">
         {error && <ErrorBanner message={error} onRetry={refresh} />}
-        {photoError && <ErrorBanner message={photoError} />}
+        {photoTask.error && <ErrorBanner message={photoTask.error} />}
 
         {!loaded ? (
           !error && <Loading label="Carregando pet" />
@@ -100,16 +80,20 @@ export default function PetProfile(): React.JSX.Element {
                   type="button"
                   className="avatar-button"
                   aria-label={`Alterar foto de ${pet.name}`}
-                  disabled={saving}
+                  disabled={photoTask.busy}
                   onClick={() =>
                     openPhotoSheet({
                       canRemove: Boolean(pet.photoUrl),
-                      onChoose: (source) => void choosePhoto(source),
+                      onChoose: choosePhoto,
                       onRemove: removePhoto,
                     })
                   }
                 >
-                  {saving ? <IonSpinner name="crescent" /> : <IonIcon icon={cameraOutline} aria-hidden="true" />}
+                  {photoTask.busy ? (
+                    <IonSpinner name="crescent" />
+                  ) : (
+                    <IonIcon icon={cameraOutline} aria-hidden="true" />
+                  )}
                 </button>
               </PetAvatar>
               <div>
