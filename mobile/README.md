@@ -118,6 +118,36 @@ mais novo.
 Atalhos: `npx cap run android` escolhe o aparelho e faz os passos 2 e 3;
 `npx cap open android` abre no Android Studio (botão ▶).
 
+### Modo desenvolvimento (live reload)
+
+Para não gerar e instalar o app a cada mudança: com o live reload, o app no
+aparelho carrega as telas do servidor do Vite no computador, e cada arquivo
+salvo em `src/` aparece na hora, sem build.
+
+1. API, na raiz do repositório: `npm run dev -- -p 3001`.
+2. Vite, aqui em `mobile/` (deixe rodando):
+
+   ```bash
+   PETCARE_API_URL=http://localhost:3001 npm run dev
+   ```
+
+   O Vite encaminha `/api` para o PetCare (sem a variável, para a porta 3000).
+   Não precisa de `VITE_API_URL`.
+3. Em outro terminal, também em `mobile/`:
+
+   ```bash
+   npm run android:live
+   ```
+
+   Escolha o emulador ou o celular (no cabo ou com depuração sem fio). Ele
+   gera e instala o app uma vez, liga o `adb reverse` da porta 5173 (por isso
+   não depende de IP nem da Wi-Fi) e fica rodando: Ctrl+C para sair.
+
+Mudanças nativas (pasta `android/`, `capacitor.config.ts`, plugin novo)
+pedem `npm run android:live` de novo. O app instalado assim só funciona com o
+Vite rodando: para voltar ao app que funciona sozinho, refaça o passo 2
+(`npm run build` e `npx cap sync android`) e instale de novo.
+
 ### Fotos dos pets (Supabase Storage)
 
 O server precisa de `SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env` da raiz.

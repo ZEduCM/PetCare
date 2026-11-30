@@ -701,3 +701,10 @@ ion-tab-button.tab-selected ion-label {
   }
 }
 
+/* Botões dos avisos (toasts) sem caixa alta, como os demais botões do app. */
+ion-toast::part(button) {
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
