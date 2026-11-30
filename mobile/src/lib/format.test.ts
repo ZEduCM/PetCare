@@ -30,6 +30,7 @@ function pet(overrides: Partial<Pet>): Pet {
     vaccine: '',
     icon: '🐾',
     description: '',
+    photoUrl: '',
     ...overrides,
   };
 }

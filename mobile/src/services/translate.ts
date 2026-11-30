@@ -22,6 +22,9 @@ const portuguese: Record<string, string> = {
   'Title must be at least 3 characters.': 'Use pelo menos 3 caracteres.',
   'Choose a valid category.': 'Selecione uma categoria válida.',
   'Choose a valid pet type.': 'Selecione um tipo de pet válido.',
+  'Send a JPEG, PNG or WebP image.': 'Envie uma imagem JPEG, PNG ou WebP.',
+  'The photo must be at most 2 MB.': 'A foto deve ter no máximo 2 MB.',
+  'Photo storage is not configured.': 'O envio de fotos não está configurado.',
 };
 
 export function translate(message: string): string {

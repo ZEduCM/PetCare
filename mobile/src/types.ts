@@ -16,6 +16,8 @@ export interface Pet {
   vaccine: string;
   icon: string;
   description: string;
+  /** URL pública da foto ('' quando o pet não tem foto). */
+  photoUrl: string;
 }
 
 export interface Appointment {
@@ -34,6 +36,6 @@ export type AppointmentInput = Omit<Appointment, 'id' | 'pet' | 'completed'> & {
   completed?: boolean;
 };
 
-export type PetInput = Omit<Pet, 'id' | 'vaccine'> & {
+export type PetInput = Omit<Pet, 'id' | 'vaccine' | 'photoUrl'> & {
   vaccine?: string;
 };

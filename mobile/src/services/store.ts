@@ -90,6 +90,19 @@ export async function createPet(data: PetInput): Promise<Pet> {
   return pet;
 }
 
+function replacePet(updated: Pet): Pet {
+  write({ pets: state.pets.map((item) => (item.id === updated.id ? updated : item)) });
+  return updated;
+}
+
+export async function setPetPhoto(id: string, photo: string): Promise<Pet> {
+  return replacePet(await api.setPetPhoto(id, photo));
+}
+
+export async function removePetPhoto(id: string): Promise<Pet> {
+  return replacePet(await api.removePetPhoto(id));
+}
+
 export async function createAppointment(data: AppointmentInput): Promise<Appointment> {
   const appointment = await api.createAppointment(data);
   write({ appointments: [...state.appointments, appointment] });

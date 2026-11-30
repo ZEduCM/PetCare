@@ -64,6 +64,33 @@ describe('api', () => {
     });
   });
 
+  test('sends the photo as JSON to the photo route', async () => {
+    const fetchMock = respond(200, { id: 'p1', photoUrl: 'https://photos.test/p1.jpg' });
+
+    await api.setPetPhoto('p1', 'data:image/jpeg;base64,AA==');
+
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/pets/photo?id=p1');
+    expect(options.method).toBe('PUT');
+    expect(JSON.parse(options.body)).toEqual({ photo: 'data:image/jpeg;base64,AA==' });
+  });
+
+  test('removes the photo', async () => {
+    const fetchMock = respond(200, { id: 'p1', photoUrl: '' });
+
+    await api.removePetPhoto('p1');
+
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/pets/photo?id=p1');
+    expect(options.method).toBe('DELETE');
+  });
+
+  test('translates the photo messages', () => {
+    expect(translate('Send a JPEG, PNG or WebP image.')).toBe('Envie uma imagem JPEG, PNG ou WebP.');
+    expect(translate('The photo must be at most 2 MB.')).toBe('A foto deve ter no máximo 2 MB.');
+    expect(translate('Photo storage is not configured.')).toBe('O envio de fotos não está configurado.');
+  });
+
   test('returns null for empty responses', async () => {
     respond(204);
 

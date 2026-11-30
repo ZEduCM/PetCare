@@ -92,6 +92,17 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
+  setPetPhoto: (id: string, photo: string): Promise<Pet> =>
+    request<Pet>(`/api/pets/photo?id=${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ photo }),
+    }),
+
+  removePetPhoto: (id: string): Promise<Pet> =>
+    request<Pet>(`/api/pets/photo?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
   getAppointments: (): Promise<Appointment[]> => request<Appointment[]>('/api/appointments'),
 
   createAppointment: (data: AppointmentInput): Promise<Appointment> =>
