@@ -17,8 +17,13 @@ const typeIcon: Record<string, string> = {
   Ave: '🦜',
 };
 
+/** Emoji do tipo de pet (cachorro, gato, ave) ou o padrão. */
+export function typeEmoji(type: string, fallback = '🐾'): string {
+  return typeIcon[type] ?? fallback;
+}
+
 export function petIcon(pet: Pet): string {
-  return typeIcon[pet.type] ?? (pet.icon || '🐾');
+  return typeEmoji(pet.type, pet.icon || '🐾');
 }
 
 export function formatDate(value: string): string {

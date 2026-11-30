@@ -37,3 +37,26 @@ export function activePage(page: Page): Locator {
 export function openModal(page: Page): Locator {
   return page.locator('ion-modal.show-modal');
 }
+
+/** Cadastra um pet pela tela (gato SRD de 3 anos). */
+export async function addPet(page: Page, name: string): Promise<void> {
+  await page.getByRole('tab', { name: 'Pets' }).click();
+  await page.getByRole('button', { name: 'Cadastrar pet' }).last().click();
+
+  const modal = openModal(page);
+  await modal.getByLabel('Nome *').fill(name);
+  await choose(page, 'Tipo', 'Gato');
+  await modal.getByLabel('Raça *').fill('SRD');
+  await modal.getByLabel('Idade *').fill('3');
+  await modal.getByLabel('Peso (kg) *').fill('4,2');
+  await modal.getByLabel('Próxima vacina').fill('2026-12-15');
+  await modal.getByLabel('Observações').fill('Adora sachê.');
+  await modal.getByRole('button', { name: 'Salvar pet' }).click();
+  await expect(modal).toHaveCount(0);
+}
+
+/** PNG de 1×1 pixel, para escolher como foto no seletor de arquivo. */
+export const PNG_1X1 = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+);

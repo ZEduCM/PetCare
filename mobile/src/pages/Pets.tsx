@@ -19,6 +19,7 @@ import { add } from 'ionicons/icons';
 import { useState } from 'react';
 
 import { ErrorBanner, Loading, Placeholder } from '../components/Feedback';
+import PetAvatar from '../components/PetAvatar';
 import PetFormModal from '../components/PetFormModal';
 import { petIcon } from '../lib/format';
 import { refresh, usePetCareData } from '../services/store';
@@ -74,9 +75,13 @@ export default function Pets(): React.JSX.Element {
           <IonList className="pc-list">
             {pets.map((pet) => (
               <IonItem key={pet.id} button detail routerLink={`/tabs/pets/${pet.id}`}>
-                <div slot="start" className="emoji-avatar" aria-hidden="true">
-                  {petIcon(pet)}
-                </div>
+                <PetAvatar
+                  slot="start"
+                  className="emoji-avatar"
+                  name={pet.name}
+                  photoUrl={pet.photoUrl}
+                  emoji={petIcon(pet)}
+                />
                 <IonLabel>
                   <h2>{pet.name}</h2>
                   <p>
