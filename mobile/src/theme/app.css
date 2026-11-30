@@ -229,6 +229,90 @@ ion-textarea.pc-field {
   font-weight: 800;
 }
 
+/* "Tentar novamente": o aviso vira este cartão enquanto tenta de novo. */
+.retry-card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 26px 18px 24px;
+  border: 1px solid var(--pc-line);
+  border-radius: 18px;
+  background: #ffffff;
+  color: var(--pc-muted);
+  text-align: center;
+  animation: retry-in 180ms ease-out;
+}
+
+.retry-card strong {
+  margin-top: 10px;
+  color: var(--pc-ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.retry-mark {
+  position: relative;
+  display: grid;
+  width: 84px;
+  height: 84px;
+  place-items: center;
+}
+
+.retry-mark ion-icon {
+  width: 30px;
+  height: 30px;
+  padding: 14px;
+  border-radius: 50%;
+  background: var(--pc-primary-light);
+  color: var(--pc-primary-dark);
+}
+
+.retry-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: retry-spin 1.1s linear infinite;
+}
+
+.retry-track,
+.retry-arc {
+  fill: none;
+  stroke-width: 5;
+}
+
+.retry-track {
+  stroke: var(--pc-line);
+}
+
+/* Arco de ~1/3 da volta (circunferência ≈ 226). */
+.retry-arc {
+  stroke: var(--pc-primary);
+  stroke-dasharray: 72 300;
+  stroke-linecap: round;
+}
+
+@keyframes retry-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes retry-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retry-card,
+  .retry-ring {
+    animation: none;
+  }
+}
+
 .placeholder {
   padding: 30px 18px;
   border: 1px dashed var(--pc-line);
@@ -582,3 +666,38 @@ ion-select.ion-invalid.ion-touched {
   align-items: center;
   gap: 14px;
 }
+
+/* Barra de abas: a aba atual ganha uma pílula verde atrás do ícone. */
+ion-tab-button {
+  --color: var(--pc-muted);
+  --color-selected: var(--pc-primary-dark);
+  --ripple-color: var(--pc-primary);
+}
+
+ion-tab-button ion-icon {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 2px;
+  padding: 4px 20px;
+  border-radius: 999px;
+  transition: background-color 160ms ease;
+}
+
+ion-tab-button.tab-selected ion-icon {
+  background: #d7e8e0;
+}
+
+ion-tab-button ion-label {
+  font-weight: 600;
+}
+
+ion-tab-button.tab-selected ion-label {
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ion-tab-button ion-icon {
+    transition: none;
+  }
+}
+

@@ -25,8 +25,10 @@ import { petIcon } from '../lib/format';
 import { refresh, usePetCareData } from '../services/store';
 
 export default function Pets(): React.JSX.Element {
-  const { pets, loaded, fetching, error } = usePetCareData();
+  const { pets, loaded, fetching, retrying, error } = usePetCareData();
   const loading = fetching && !loaded;
+  // Tentando de novo sem nada carregado: o cartão de carregamento basta.
+  const waiting = retrying && !loaded;
   const [formOpen, setFormOpen] = useState(false);
   const [presentToast] = useIonToast();
 
@@ -54,9 +56,9 @@ export default function Pets(): React.JSX.Element {
           <p>Selecione um pet para ver seus detalhes.</p>
         </section>
 
-        {error && <ErrorBanner message={error} onRetry={refresh} />}
+        <ErrorBanner message={error} retrying={retrying} onRetry={refresh} />
 
-        {loading ? (
+        {waiting ? null : loading ? (
           <Placeholder>
             <Loading label="Carregando pets" />
           </Placeholder>

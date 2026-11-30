@@ -83,5 +83,8 @@ test('recovers from a lost connection with "Tentar novamente"', async ({ page })
 
   await page.unroute('**/api/appointments');
   await agenda.getByRole('button', { name: 'Tentar novamente' }).click();
+  // Enquanto tenta de novo, o aviso vira o cartão de carregamento.
+  await expect(agenda.getByRole('status').filter({ hasText: 'Tentando conectar…' })).toBeVisible();
   await expect(agenda.getByRole('button', { name: /Banho do Thor/ })).toBeVisible();
+  await expect(agenda.getByText('Tentando conectar…')).toHaveCount(0);
 });

@@ -34,7 +34,7 @@ function Detail({ icon, label, value }: { icon: string; label: string; value: st
 
 export default function PetProfile(): React.JSX.Element {
   const { petId } = useParams<{ petId: string }>();
-  const { pets, loaded, error } = usePetCareData();
+  const { pets, loaded, retrying, error } = usePetCareData();
   const pet = pets.find((item) => item.id === petId);
   const openPhotoSheet = usePetPhotoSheet();
   // Ocupado desde a escolha da foto até o fim do envio: um envio por vez.
@@ -65,11 +65,11 @@ export default function PetProfile(): React.JSX.Element {
       </IonHeader>
 
       <IonContent className="ion-padding">
-        {error && <ErrorBanner message={error} onRetry={refresh} />}
+        <ErrorBanner message={error} retrying={retrying} onRetry={refresh} />
         {photoTask.error && <ErrorBanner message={photoTask.error} />}
 
         {!loaded ? (
-          !error && <Loading label="Carregando pet" />
+          !error && !retrying && <Loading label="Carregando pet" />
         ) : !pet ? (
           <Placeholder>Pet não encontrado.</Placeholder>
         ) : (

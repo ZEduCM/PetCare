@@ -59,7 +59,9 @@ export function onUnauthorized(handler: () => void): void {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  if (!API_URL && Capacitor.isNativePlatform()) {
+  // Sem endereço, o app só funciona com live reload: o código vem do servidor
+  // do Vite (DEV), que encaminha /api para o PetCare, como no navegador.
+  if (!API_URL && Capacitor.isNativePlatform() && !import.meta.env.DEV) {
     throw new ApiError('O app não sabe o endereço do PetCare. Defina VITE_API_URL e gere o app de novo.', 0);
   }
 

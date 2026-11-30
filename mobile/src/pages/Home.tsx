@@ -27,8 +27,10 @@ import { refresh, usePetCareData } from '../services/store';
 export default function Home(): React.JSX.Element {
   const userName = useUserName();
   const [presentAlert] = useIonAlert();
-  const { pets, appointments, loaded, fetching, error } = usePetCareData();
+  const { pets, appointments, loaded, fetching, retrying, error } = usePetCareData();
   const loading = fetching && !loaded;
+  // Tentando de novo sem nada carregado: o cartão de carregamento basta.
+  const waiting = retrying && !loaded;
   const { pendingId, toggleComplete } = useAppointmentActions();
 
   const [summary, setSummary] = useState<SummaryItem | null>(null);
@@ -92,10 +94,10 @@ export default function Home(): React.JSX.Element {
           <p>Acompanhe seus pets e organize os compromissos.</p>
         </section>
 
-        {error && <ErrorBanner message={error} onRetry={refresh} />}
+        <ErrorBanner message={error} retrying={retrying} onRetry={refresh} />
 
         <section aria-label="Resumo">
-          {loading ? (
+          {waiting ? null : loading ? (
             <Placeholder>
               <Loading label="Carregando resumo" />
             </Placeholder>
@@ -134,7 +136,7 @@ export default function Home(): React.JSX.Element {
             </div>
           </div>
 
-          {loading ? (
+          {waiting ? null : loading ? (
             <Placeholder>
               <Loading label="Carregando compromissos" />
             </Placeholder>

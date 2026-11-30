@@ -7,6 +7,8 @@ import { api, errorMessage } from './api';
 export interface StoreState {
   loaded: boolean;
   fetching: boolean;
+  /** Nova tentativa depois de um erro (mostra o cartão "Tentando conectar…"). */
+  retrying: boolean;
   error: string;
   pets: Pet[];
   appointments: Appointment[];
@@ -15,6 +17,7 @@ export interface StoreState {
 const initialState: StoreState = {
   loaded: false,
   fetching: false,
+  retrying: false,
   error: '',
   pets: [],
   appointments: [],
@@ -53,24 +56,30 @@ export function resetStore(): void {
   setState(initialState);
 }
 
+/** Tempo mínimo do cartão "Tentando conectar…", para ele não piscar. */
+export const MIN_RETRY_MS = 700;
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 export function refresh(): Promise<void> {
   if (inFlight) return inFlight;
-  setState({ fetching: true, error: '' });
-  inFlight = fetchEverything({ session, writes }).finally(() => {
+  const retrying = state.error !== '';
+  setState({ fetching: true, retrying, error: '' });
+  inFlight = fetchEverything({ session, writes }, retrying).finally(() => {
     inFlight = null;
   });
   return inFlight;
 }
 
-async function fetchEverything(startedAt: { session: number; writes: number }) {
-  const result = await fetchResult();
+async function fetchEverything(startedAt: { session: number; writes: number }, retrying: boolean) {
+  const [result] = await Promise.all([fetchResult(), retrying ? wait(MIN_RETRY_MS) : undefined]);
   if (startedAt.session !== session) return;
   // Uma gravação durante a busca torna a resposta antiga: mantém o estado local.
   if (startedAt.writes !== writes) {
-    setState({ fetching: false });
+    setState({ fetching: false, retrying: false });
     return;
   }
-  setState({ ...result, fetching: false });
+  setState({ ...result, fetching: false, retrying: false });
 }
 
 async function fetchResult(): Promise<Partial<StoreState>> {

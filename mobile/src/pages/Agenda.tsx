@@ -30,8 +30,10 @@ const FILTERS = ['Todos', ...CATEGORIES];
 
 export default function Agenda(): React.JSX.Element {
   const router = useIonRouter();
-  const { appointments, loaded, fetching, error } = usePetCareData();
+  const { appointments, loaded, fetching, retrying, error } = usePetCareData();
   const loading = fetching && !loaded;
+  // Tentando de novo sem nada carregado: o cartão de carregamento basta.
+  const waiting = retrying && !loaded;
   const { pendingId, toggleComplete, askDelete } = useAppointmentActions();
   const [filter, setFilter] = useState('Todos');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -89,9 +91,9 @@ export default function Agenda(): React.JSX.Element {
           <p>Organize a rotina dos seus pets.</p>
         </section>
 
-        {error && <ErrorBanner message={error} onRetry={refresh} />}
+        <ErrorBanner message={error} retrying={retrying} onRetry={refresh} />
 
-        {loading ? (
+        {waiting ? null : loading ? (
           <Placeholder>
             <Loading label="Carregando compromissos" />
           </Placeholder>
