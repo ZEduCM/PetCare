@@ -49,6 +49,14 @@ describe('pickPhoto', () => {
     await expect(pickPhoto('camera')).resolves.toBeNull();
   });
 
+  test('returns null when the user closes the Android gallery (OS-PLUG-CAMR-0020)', async () => {
+    camera.chooseFromGallery.mockRejectedValue(
+      Object.assign(new Error('No media selected'), { code: 'OS-PLUG-CAMR-0020' }),
+    );
+
+    await expect(pickPhoto('gallery')).resolves.toBeNull();
+  });
+
   test('explains a denied camera', async () => {
     camera.takePhoto.mockRejectedValue(Object.assign(new Error('denied'), { code: 'OS-PLUG-CAMR-0003' }));
 

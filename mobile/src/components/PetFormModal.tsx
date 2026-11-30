@@ -32,8 +32,8 @@ function invalid(error?: string) {
 interface PetFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  /** photoFailed: o pet foi salvo, mas o envio da foto falhou. */
-  onSaved: (pet: Pet, photoFailed: boolean) => void;
+  /** photoError: o pet foi salvo, mas o envio da foto falhou por este motivo ('' se deu certo). */
+  onSaved: (pet: Pet, photoError: string) => void;
 }
 
 export default function PetFormModal({ isOpen, onClose, onSaved }: PetFormModalProps): React.JSX.Element {
@@ -90,17 +90,17 @@ export default function PetFormModal({ isOpen, onClose, onSaved }: PetFormModalP
         description: form.description.trim(),
       });
       // O pet já foi salvo: uma falha na foto não desfaz o cadastro.
-      let photoFailed = false;
+      let photoError = '';
       if (photo) {
         try {
           await setPetPhoto(pet.id, photo);
-        } catch {
-          photoFailed = true;
+        } catch (err) {
+          photoError = errorMessage(err);
         }
       }
       setForm(emptyForm);
       setPhoto('');
-      onSaved(pet, photoFailed);
+      onSaved(pet, photoError);
     } catch (err) {
       setApiError(errorMessage(err));
     } finally {

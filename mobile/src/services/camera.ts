@@ -5,7 +5,8 @@ import { resizeToJpeg } from '../lib/photo';
 export type PhotoSource = 'camera' | 'gallery';
 
 // Códigos de erro do @capacitor/camera 8 (README do plugin, seção Errors).
-const CANCELED = 'OS-PLUG-CAMR-0006';
+// 0006: a câmera foi fechada; 0020: a galeria foi fechada sem escolher.
+const CANCELED = new Set(['OS-PLUG-CAMR-0006', 'OS-PLUG-CAMR-0020']);
 const deniedMessages: Record<string, string> = {
   'OS-PLUG-CAMR-0003': 'Permita o acesso à câmera nas configurações do aparelho.',
   'OS-PLUG-CAMR-0005': 'Permita o acesso às fotos nas configurações do aparelho.',
@@ -16,7 +17,7 @@ function errorCode(error: unknown): string | undefined {
 }
 
 function wasCanceled(error: unknown): boolean {
-  return errorCode(error) === CANCELED || (error instanceof Error && /cancel/i.test(error.message));
+  return CANCELED.has(errorCode(error) ?? '') || (error instanceof Error && /cancel/i.test(error.message));
 }
 
 async function webPathFrom(source: PhotoSource): Promise<string | undefined> {

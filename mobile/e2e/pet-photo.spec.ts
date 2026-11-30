@@ -90,7 +90,11 @@ test('keeps the pet when the photo upload fails', async ({ page }) => {
   await startPetWithPhoto(page, 'Rex');
   await finishPet(page);
 
-  await expect(page.getByText('Pet cadastrado, mas a foto não foi enviada. Tente de novo no perfil.')).toBeVisible();
+  await expect(
+    page.getByText(
+      'Pet cadastrado, mas a foto não foi enviada. Tente de novo no perfil. Motivo: Não foi possível concluir a operação.',
+    ),
+  ).toBeVisible();
   await expect(activePage(page).getByRole('link', { name: /Rex/ })).toBeVisible();
   await expect(activePage(page).getByRole('img', { name: 'Foto de Rex' })).toHaveCount(0);
 });

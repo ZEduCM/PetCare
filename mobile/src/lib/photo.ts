@@ -31,6 +31,10 @@ export async function resizeToJpeg(src: string, maxSide = MAX_PHOTO_SIDE, qualit
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Não foi possível abrir a imagem.');
 
+  // JPEG não tem transparência: sem o fundo branco, um PNG transparente
+  // ficaria com fundo preto.
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, width, height);
   context.drawImage(image, 0, 0, width, height);
   return canvas.toDataURL('image/jpeg', quality);
 }

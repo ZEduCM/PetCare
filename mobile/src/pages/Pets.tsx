@@ -102,12 +102,12 @@ export default function Pets(): React.JSX.Element {
         <PetFormModal
           isOpen={formOpen}
           onClose={() => setFormOpen(false)}
-          onSaved={(pet, photoFailed) => {
+          onSaved={(pet, photoError) => {
             setFormOpen(false);
             presentToast(
-              photoFailed
+              photoError
                 ? {
-                    message: 'Pet cadastrado, mas a foto não foi enviada. Tente de novo no perfil.',
+                    message: `Pet cadastrado, mas a foto não foi enviada. Tente de novo no perfil. Motivo: ${photoError}`,
                     duration: 4000,
                     position: 'top',
                     color: 'warning',
