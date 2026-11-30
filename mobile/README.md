@@ -70,6 +70,11 @@ npm run test:unit           # Vitest: formatação, validação, cliente da API
 npm run test:e2e            # Playwright (Pixel 7) contra a API real
 ```
 
+`e2e/api-feedback.spec.ts` demonstra o tratamento das operações com a API:
+carregamento no item e no botão, aviso de sucesso, erro por cima da janela com
+"Tentar de novo" e a queda de conexão com "Tentar novamente". As requisições
+desistem depois de 15 s sem resposta.
+
 Os testes e2e sobem o servidor de teste do PetCare (Next.js com banco PGlite
 em memória e dados de demonstração), sem tocar no Supabase. Antes, gere o
 build do projeto web, na raiz do repositório: `cd .. && npm run build`. Para

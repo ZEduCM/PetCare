@@ -1,4 +1,4 @@
-import { IonButton, IonIcon } from '@ionic/react';
+import { IonButton, IonIcon, IonSpinner } from '@ionic/react';
 import { arrowUndoOutline, checkmarkCircleOutline, createOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 
@@ -14,6 +14,8 @@ interface AppointmentDetailsProps {
   onComplete: (appointment: Appointment) => void;
   onEdit?: (appointment: Appointment) => void;
   onDelete?: (appointment: Appointment) => void;
+  /** Concluir ou reabrir está em andamento: botões travados e carregando. */
+  pending?: boolean;
 }
 
 export default function AppointmentDetails({
@@ -22,6 +24,7 @@ export default function AppointmentDetails({
   onComplete,
   onEdit,
   onDelete,
+  pending = false,
 }: AppointmentDetailsProps): React.JSX.Element {
   // Mantém o último compromisso na tela durante a animação de fechar.
   const [shown, setShown] = useState(appointment);
@@ -55,22 +58,26 @@ export default function AppointmentDetails({
           </dl>
 
           <div className="modal-actions">
-            <IonButton expand="block" onClick={() => onComplete(shown)}>
-              <IonIcon
-                slot="start"
-                icon={shown.completed ? arrowUndoOutline : checkmarkCircleOutline}
-                aria-hidden="true"
-              />
+            <IonButton expand="block" disabled={pending} aria-busy={pending} onClick={() => onComplete(shown)}>
+              {pending ? (
+                <IonSpinner slot="start" name="crescent" aria-hidden="true" />
+              ) : (
+                <IonIcon
+                  slot="start"
+                  icon={shown.completed ? arrowUndoOutline : checkmarkCircleOutline}
+                  aria-hidden="true"
+                />
+              )}
               {shown.completed ? 'Marcar como pendente' : 'Marcar como concluído'}
             </IonButton>
             {onEdit && (
-              <IonButton expand="block" fill="outline" onClick={() => onEdit(shown)}>
+              <IonButton expand="block" fill="outline" disabled={pending} onClick={() => onEdit(shown)}>
                 <IonIcon slot="start" icon={createOutline} aria-hidden="true" />
                 Editar
               </IonButton>
             )}
             {onDelete && (
-              <IonButton expand="block" fill="clear" color="danger" onClick={() => onDelete(shown)}>
+              <IonButton expand="block" fill="clear" color="danger" disabled={pending} onClick={() => onDelete(shown)}>
                 <IonIcon slot="start" icon={trashOutline} aria-hidden="true" />
                 Excluir
               </IonButton>

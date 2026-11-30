@@ -24,6 +24,33 @@ export function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : DEFAULT_ERROR;
 }
 
+/** Sem resposta nesse tempo, o app desiste e deixa a pessoa tentar de novo. */
+export const REQUEST_TIMEOUT_MS = 15_000;
+
+class RequestTimeout extends Error {}
+
+/**
+ * fetch com limite de tempo. O abort cancela a requisição no navegador; a
+ * corrida com o timer garante o limite também no HTTP nativo do Capacitor,
+ * que pode ignorar o sinal.
+ */
+async function fetchWithTimeout(url: string, options: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new RequestTimeout());
+    }, REQUEST_TIMEOUT_MS);
+  });
+
+  try {
+    return await Promise.race([fetch(url, { ...options, signal: controller.signal }), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 let unauthorizedHandler: () => void = () => undefined;
 
 /** Chamado quando a sessão expira (401 fora das rotas de login). */
@@ -39,13 +66,19 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response;
 
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetchWithTimeout(`${API_URL}${path}`, {
       ...options,
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...options.headers },
     });
-  } catch {
-    throw new ApiError('Não foi possível conectar. Verifique sua internet e tente de novo.', 0);
+  } catch (err) {
+    const timedOut = err instanceof RequestTimeout || (err instanceof DOMException && err.name === 'AbortError');
+    throw new ApiError(
+      timedOut
+        ? 'O servidor demorou para responder. Verifique sua internet e tente de novo.'
+        : 'Não foi possível conectar. Verifique sua internet e tente de novo.',
+      0,
+    );
   }
 
   if (!response.ok) {

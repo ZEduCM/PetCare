@@ -32,7 +32,7 @@ export default function Agenda(): React.JSX.Element {
   const router = useIonRouter();
   const { appointments, loaded, fetching, error } = usePetCareData();
   const loading = fetching && !loaded;
-  const { actionError, toggleComplete, askDelete } = useAppointmentActions();
+  const { pendingId, toggleComplete, askDelete } = useAppointmentActions();
   const [filter, setFilter] = useState('Todos');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -90,7 +90,6 @@ export default function Agenda(): React.JSX.Element {
         </section>
 
         {error && <ErrorBanner message={error} onRetry={refresh} />}
-        {actionError && <ErrorBanner message={actionError} />}
 
         {loading ? (
           <Placeholder>
@@ -111,6 +110,7 @@ export default function Agenda(): React.JSX.Element {
                   onComplete={toggleComplete}
                   onEdit={edit}
                   onDelete={askDelete}
+                  pending={pendingId === item.id}
                 />
               ))}
             </IonList>
@@ -130,6 +130,7 @@ export default function Agenda(): React.JSX.Element {
           onComplete={toggleComplete}
           onEdit={edit}
           onDelete={remove}
+          pending={pendingId !== null && pendingId === selectedId}
         />
       </IonContent>
     </IonPage>

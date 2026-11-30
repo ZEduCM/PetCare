@@ -1,4 +1,4 @@
-import { IonIcon, IonItem, IonItemOption, IonItemOptions, IonItemSliding, IonLabel } from '@ionic/react';
+import { IonIcon, IonItem, IonItemOption, IonItemOptions, IonItemSliding, IonLabel, IonSpinner } from '@ionic/react';
 import {
   arrowUndoOutline,
   calendarClearOutline,
@@ -16,9 +16,11 @@ import type { Appointment } from '../types';
 interface AppointmentItemProps {
   appointment: Appointment;
   onView: (appointment: Appointment) => void;
+  /** Uma ação (concluir, excluir) está em andamento neste compromisso. */
+  pending?: boolean;
 }
 
-export function AppointmentItem({ appointment, onView }: AppointmentItemProps): React.JSX.Element {
+export function AppointmentItem({ appointment, onView, pending = false }: AppointmentItemProps): React.JSX.Element {
   const { completed } = appointment;
 
   return (
@@ -30,7 +32,7 @@ export function AppointmentItem({ appointment, onView }: AppointmentItemProps): 
       aria-label={`${appointment.title}, ${appointment.pet}, ${formatDate(appointment.date)} às ${appointment.time}${completed ? ', concluído' : ''}. Ver detalhes`}
     >
       <div slot="start" className="emoji-avatar cream" aria-hidden="true">
-        {categoryIcon[appointment.category] ?? '🐾'}
+        {pending ? <IonSpinner name="crescent" /> : (categoryIcon[appointment.category] ?? '🐾')}
       </div>
       <IonLabel>
         <h3>{appointment.title}</h3>
@@ -62,6 +64,7 @@ export function SlidingAppointmentItem({
   onComplete,
   onEdit,
   onDelete,
+  pending = false,
 }: SlidingAppointmentItemProps): React.JSX.Element {
   const sliding = useRef<HTMLIonItemSlidingElement>(null);
 
@@ -71,7 +74,7 @@ export function SlidingAppointmentItem({
   }
 
   return (
-    <IonItemSliding ref={sliding}>
+    <IonItemSliding ref={sliding} disabled={pending}>
       <IonItemOptions side="start">
         <IonItemOption color="primary" onClick={() => run(onComplete)}>
           <IonIcon
@@ -83,7 +86,7 @@ export function SlidingAppointmentItem({
         </IonItemOption>
       </IonItemOptions>
 
-      <AppointmentItem appointment={appointment} onView={onView} />
+      <AppointmentItem appointment={appointment} onView={onView} pending={pending} />
 
       <IonItemOptions side="end">
         <IonItemOption color="medium" onClick={() => run(onEdit)}>

@@ -91,6 +91,43 @@ describe('api', () => {
     expect(translate('Photo storage is not configured.')).toBe('O envio de fotos não está configurado.');
   });
 
+  test('gives up after 15 seconds without an answer', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchMock = vi.fn((_url: string, options: RequestInit) => {
+        return new Promise<Response>((_resolve, reject) => {
+          options.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+        });
+      });
+      vi.stubGlobal('fetch', fetchMock);
+
+      const result = expect(api.getPets()).rejects.toEqual(
+        new ApiError('O servidor demorou para responder. Verifique sua internet e tente de novo.', 0),
+      );
+      await vi.advanceTimersByTimeAsync(15_000);
+      await result;
+      expect((fetchMock.mock.calls[0][1] as RequestInit).signal?.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('gives up even if the request ignores the abort signal', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() => new Promise<Response>(() => undefined)),
+      );
+
+      const result = expect(api.getPets()).rejects.toMatchObject({ status: 0 });
+      await vi.advanceTimersByTimeAsync(15_000);
+      await result;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test('returns null for empty responses', async () => {
     respond(204);
 

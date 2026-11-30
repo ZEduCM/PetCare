@@ -29,7 +29,7 @@ export default function Home(): React.JSX.Element {
   const [presentAlert] = useIonAlert();
   const { pets, appointments, loaded, fetching, error } = usePetCareData();
   const loading = fetching && !loaded;
-  const { actionError, toggleComplete } = useAppointmentActions();
+  const { pendingId, toggleComplete } = useAppointmentActions();
 
   const [summary, setSummary] = useState<SummaryItem | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -93,7 +93,6 @@ export default function Home(): React.JSX.Element {
         </section>
 
         {error && <ErrorBanner message={error} onRetry={refresh} />}
-        {actionError && <ErrorBanner message={actionError} />}
 
         <section aria-label="Resumo">
           {loading ? (
@@ -150,6 +149,7 @@ export default function Home(): React.JSX.Element {
                   key={item.id}
                   appointment={item}
                   onView={(appointment) => setSelectedId(appointment.id)}
+                  pending={pendingId === item.id}
                 />
               ))}
             </IonList>
@@ -160,6 +160,7 @@ export default function Home(): React.JSX.Element {
           appointment={appointments.find((item) => item.id === selectedId)}
           onClose={() => setSelectedId(null)}
           onComplete={toggleComplete}
+          pending={pendingId !== null && pendingId === selectedId}
         />
 
         <SheetModal isOpen={summaryOpen} title={summary?.label ?? 'Resumo'} onClose={() => setSummaryOpen(false)}>
