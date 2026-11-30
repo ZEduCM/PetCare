@@ -43,7 +43,14 @@ export default async function PetProfile({ params }: PageProps<'/pets/[petId]'>)
       <Link className={backLink} href="/dashboard"><ArrowLeft size={18} /> Voltar para o painel</Link>
       <section className={card}>
         <div className="flex flex-col items-start gap-5 border-b border-line pb-7 md:flex-row md:items-center">
-          <div className="grid size-24 place-items-center rounded-[25px] bg-sand text-[3.2rem]" aria-hidden="true">{pet.icon}</div>
+          {pet.photoUrl ? (
+            <div className="size-24 shrink-0 overflow-hidden rounded-[25px] bg-sand">
+              {/* eslint-disable-next-line @next/next/no-img-element -- URL do Supabase Storage (ou data URL nos testes) */}
+              <img className="size-full object-cover" src={pet.photoUrl} alt={`Foto de ${pet.name}`} />
+            </div>
+          ) : (
+            <div className="grid size-24 place-items-center rounded-[25px] bg-sand text-[3.2rem]" aria-hidden="true">{pet.icon}</div>
+          )}
           <div>
             <p className={eyebrow}>PERFIL DO PET</p>
             <h1 className="mb-0.5">{pet.name}</h1>
