@@ -32,4 +32,19 @@ describe("Pet", { tags: ["RF-02", "RF-04"] }, () => {
       new Pet({ ownerId: "user-1", name: "Rex", type: "Cachorro", breed: "SRD", age: "3", weight: "12", vaccine: "2026-02-30" }),
     ).toThrow(new ValidationError(messages.invalidVaccineDate));
   });
+
+  test("começa sem foto", () => {
+    const rex = new Pet({ ownerId: "user-1", name: "Rex", type: "Cachorro", breed: "SRD", age: "3", weight: "12" });
+
+    expect(rex.photoUrl).toBe("");
+    expect(rex.toJSON().photoUrl).toBe("");
+  });
+
+  test("changePhoto troca a URL da foto", () => {
+    const rex = new Pet({ ownerId: "user-1", name: "Rex", type: "Cachorro", breed: "SRD", age: "3", weight: "12" });
+
+    rex.changePhoto("https://x/y.jpg");
+
+    expect(rex.toJSON().photoUrl).toBe("https://x/y.jpg");
+  });
 });

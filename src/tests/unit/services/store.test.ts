@@ -40,6 +40,7 @@ function pet(name: string): Pet {
     vaccine: "",
     icon: "🐱",
     description: "",
+    photoUrl: "",
   };
 }
 

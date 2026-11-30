@@ -26,6 +26,9 @@ const portuguese: Record<MessageKey, string> = {
   invalidWeight: "O peso deve ser um número de 0,1 a 1000.",
   invalidPetNameOrBreed: "Nome e raça devem ter no máximo 100 caracteres.",
   invalidPetType: "Selecione um tipo de pet válido.",
+  invalidPhoto: "Envie uma imagem JPEG, PNG ou WebP.",
+  photoTooLarge: "A foto deve ter no máximo 2 MB.",
+  photoStorageUnavailable: "O envio de fotos não está configurado.",
 };
 
 const byEnglishMessage = new Map<string, string>(

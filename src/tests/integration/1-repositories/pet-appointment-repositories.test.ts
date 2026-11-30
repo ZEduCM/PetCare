@@ -68,6 +68,20 @@ describe("PostgresPetRepository", { tags: ["RF-02", "RF-09"] }, () => {
   });
 });
 
+describe("PostgresPetRepository.updatePhoto", { tags: ["RF-02", "RF-09"] }, () => {
+  test("updatePhoto grava a URL só no pet do dono", async () => {
+    const luna = await createPet(ana, "Luna");
+    const data = { name: "Luna", type: "Gato", breed: "SRD", age: "2", weight: "3", id: luna.id };
+
+    await pets.updatePhoto(new Pet({ ...data, ownerId: bia.id, photoUrl: "u1" }));
+    expect((await pets.findById(ana.id, luna.id))?.photoUrl).toBe("");
+
+    await pets.updatePhoto(new Pet({ ...data, ownerId: ana.id, photoUrl: "u2" }));
+    expect((await pets.findById(ana.id, luna.id))?.photoUrl).toBe("u2");
+    expect((await pets.listByUser(ana.id)).map((pet) => pet.photoUrl)).toEqual(["u2"]);
+  });
+});
+
 describe("PostgresAppointmentRepository", { tags: ["RF-03", "RF-09"] }, () => {
   test("lista os compromissos do usuário com o nome do pet, por data e horário", async () => {
     const luna = await createPet(ana, "Luna");

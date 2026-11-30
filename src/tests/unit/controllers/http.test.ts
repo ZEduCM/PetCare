@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { errorResponse, numberText, optionalText, text } from "@/controllers/http";
 import { messages } from "@/messages";
-import { ConflictError, NotFoundError, UnauthorizedError } from "@/usecases/errors";
+import { ConflictError, NotFoundError, ServiceUnavailableError, UnauthorizedError } from "@/usecases/errors";
 import { ValidationError } from "@/validators/validation-error";
 
 describe("helpers de texto", { tags: ["RF-04"] }, () => {
@@ -28,6 +28,10 @@ describe("helpers de texto", { tags: ["RF-04"] }, () => {
 });
 
 describe("errorResponse", { tags: ["RF-06"] }, () => {
+  test("ServiceUnavailableError vira 503 com a mensagem", () => {
+    expect(errorResponse(new ServiceUnavailableError("x"))).toEqual({ statusCode: 503, body: { message: "x" } });
+  });
+
   test("converte erros conhecidos em códigos HTTP", () => {
     expect(errorResponse(new ValidationError(messages.invalidDate))).toEqual({
       statusCode: 400,

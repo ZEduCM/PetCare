@@ -92,6 +92,15 @@ describe("POST /api/pets", { tags: ["RF-02", "RF-04"] }, () => {
     },
   );
 
+  test("PET-11 — cadastro ignora photoUrl enviado", async () => {
+    const { client } = await signedIn();
+
+    const response = await client.post<Pet>("/api/pets", { ...validPet, photoUrl: "https://evil.test/x.jpg" });
+
+    expect(response.status).toBe(201);
+    expect(response.body.photoUrl).toBe("");
+  });
+
   test("PET-06 — cadastro válido responde 201 com o pet gravado", async () => {
     const { client } = await signedIn();
 

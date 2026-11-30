@@ -11,10 +11,9 @@ import { UpdateAppointment } from "@/usecases/appointments/update-appointment";
 import { requiredText } from "@/validators/fields";
 import { ZodValidator } from "@/validators/zod-validator";
 import { withAuthentication } from "./auth";
+import { makeIdValidator } from "./id-validator";
 import { makeAppointmentRepository, makePetRepository } from "./repositories";
 
-const makeIdValidator = () =>
-  new ZodValidator(z.object({ id: z.uuid({ error: messages.invalidId }) }));
 
 export const makeListAppointmentsController = () =>
   withAuthentication(

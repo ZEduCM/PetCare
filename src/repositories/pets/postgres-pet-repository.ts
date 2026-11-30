@@ -47,4 +47,10 @@ export class PostgresPetRepository implements PetRepository {
       pet.description,
     ]);
   }
+
+  async updatePhoto(pet: Pet) {
+    const queryText = `UPDATE pets SET photo_url = $1 WHERE id = $2 AND user_id = $3`;
+
+    await this.db.query(queryText, [pet.photoUrl, pet.id, pet.ownerId]);
+  }
 }

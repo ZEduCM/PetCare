@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* O app mobile (mobile/) tem os próprios estilos. */
+@source not "../../mobile";
 
 @theme {
   --breakpoint-xs: 26.25rem;

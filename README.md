@@ -37,6 +37,10 @@ Aplicação responsiva para organização da rotina e dos cuidados de pets.
    `CLARITY_PROJECT_ID` (opcional). O Clarity só é carregado depois que o
    visitante aceita o aviso de cookies; a escolha fica no cookie
    `petcare_consent` por um ano.
+   Para as fotos dos pets, preencha `SUPABASE_URL` e `SUPABASE_SECRET_KEY`
+   (Project Settings > API) e cadastre as duas também na Vercel. O
+   `npm run db:setup` cria o bucket público `pet-photos`. Sem as chaves,
+   enviar foto responde 503 e o resto funciona normalmente.
 2. Instale as dependências e crie as tabelas com os dados de demonstração:
 
 ```bash
@@ -54,6 +58,12 @@ npm run build
 npm start
 ```
 
+## App mobile
+
+A versão Android (Ionic React e Capacitor) fica em [`mobile/`](mobile/README.md)
+e usa esta mesma API. Ela tem dependências e comandos próprios: rode
+`npm install` e os demais comandos dentro de `mobile/`.
+
 ## API
 
 | Método | Endpoint | Função |
@@ -63,6 +73,8 @@ npm start
 | POST | `/api/auth/logout` | Encerra a sessão |
 | GET | `/api/pets` | Lista os pets do usuário |
 | POST | `/api/pets` | Cadastra um pet |
+| PUT | `/api/pets/photo?id=ID` | Troca a foto do pet (`{ "photo": "data:image/jpeg;base64,..." }`) |
+| DELETE | `/api/pets/photo?id=ID` | Remove a foto do pet |
 | GET | `/api/appointments` | Lista compromissos |
 | POST | `/api/appointments` | Cria compromisso |
 | PUT | `/api/appointments?id=ID` | Edita compromisso |

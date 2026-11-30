@@ -3,6 +3,7 @@ import * as appointments from "@/app/api/appointments/route";
 import * as login from "@/app/api/auth/login/route";
 import * as logout from "@/app/api/auth/logout/route";
 import * as register from "@/app/api/auth/register/route";
+import * as petPhoto from "@/app/api/pets/photo/route";
 import * as pets from "@/app/api/pets/route";
 import { SESSION_COOKIE } from "@/lib/session-cookie";
 import { CookieJar, activateCookieJar } from "./cookie-jar";
@@ -16,6 +17,7 @@ const routes: Record<string, Partial<Record<Method, Handler>>> = {
   "/api/auth/logout": logout,
   "/api/auth/register": register,
   "/api/pets": pets,
+  "/api/pets/photo": petPhoto,
 };
 
 export interface ApiResponse<Body> {

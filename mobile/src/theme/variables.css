@@ -1,0 +1,52 @@
+/* Paleta do PetCare web (src/app/globals.css) adaptada às variáveis do Ionic. */
+:root {
+  --pc-primary: #587b6d;
+  --pc-primary-dark: #4f7264;
+  --pc-primary-light: #e6f0ec;
+  --pc-ink: #263238;
+  --pc-muted: #5f6d69;
+  --pc-line: #dfe8e4;
+  --pc-danger: #b94a48;
+  --pc-page: #f7faf9;
+  --pc-sand: #f4eee3;
+  --pc-cream: #f8f0df;
+
+  --ion-font-family: 'Nunito Variable', system-ui, sans-serif;
+  --ion-background-color: var(--pc-page);
+  --ion-background-color-rgb: 247, 250, 249;
+  --ion-text-color: var(--pc-ink);
+  --ion-text-color-rgb: 38, 50, 56;
+
+  --ion-color-primary: #587b6d;
+  --ion-color-primary-rgb: 88, 123, 109;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #4d6c60;
+  --ion-color-primary-tint: #69887c;
+
+  --ion-color-danger: #b94a48;
+  --ion-color-danger-rgb: 185, 74, 72;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #a3413f;
+  --ion-color-danger-tint: #c05c5a;
+
+  --ion-color-medium: #5f6d69;
+  --ion-color-medium-rgb: 95, 109, 105;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #54605c;
+  --ion-color-medium-tint: #6f7c78;
+
+  --ion-toolbar-background: #ffffff;
+  --ion-toolbar-color: var(--pc-primary-dark);
+  --ion-toolbar-border-color: var(--pc-line);
+  --ion-tab-bar-background: #ffffff;
+  --ion-tab-bar-border-color: var(--pc-line);
+  --ion-tab-bar-color: var(--pc-muted);
+  --ion-tab-bar-color-selected: var(--pc-primary-dark);
+  --ion-item-background: #ffffff;
+  --ion-item-border-color: var(--pc-line);
+  --ion-border-color: var(--pc-line);
+  --ion-placeholder-color: #8a9894;
+}
