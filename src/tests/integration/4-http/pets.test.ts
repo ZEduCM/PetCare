@@ -261,6 +261,15 @@ describe("Defeitos do cadastro de pet", { tags: ["RF-02", "RF-04"] }, () => {
     },
   );
 
+  test.each(["1e2", "0x1A", "0b101"])(
+    "DEF-19 — peso fora da notação decimal (%s) responde 400",
+    async (weight) => {
+      expect((await expectRejected({ weight })).body).toEqual({
+        message: messages.invalidWeight,
+      });
+    },
+  );
+
   test.each(["name", "breed"])(
     "DEF-16 — %s com 100 caracteres é aceito",
     async (field) => {
