@@ -1,0 +1,16 @@
+name: Preparar ambiente
+description: Instala o pnpm, o Node.js e as dependências do projeto
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: pnpm
+
+    - name: Instalar dependências
+      shell: bash
+      run: pnpm install --frozen-lockfile
