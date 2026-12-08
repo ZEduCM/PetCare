@@ -1,21 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { pool } from "@/database/db";
-import { PostgresSessionRepository } from "@/repositories/sessions/postgres-session-repository";
-import { PostgresUserRepository } from "@/repositories/users/postgres-user-repository";
-import { Session, User } from "@/entities";
+import { RepositoryDriver } from "@/tests/support/drivers/repository-driver";
 
-const users = new PostgresUserRepository(pool);
-const sessions = new PostgresSessionRepository(pool);
-
-async function createUser(email = "ana@petcare.com") {
-  const user = new User({ name: "Ana", email, passwordHash: "salt:hash" });
-  await users.create(user);
-  return user;
-}
+const driver = new RepositoryDriver();
+const { users, sessions } = driver;
 
 describe("PostgresUserRepository", { tags: ["RF-01"] }, () => {
   test("grava o usuário e o encontra pelo e-mail sem diferenciar maiúsculas", async () => {
-    const ana = await createUser();
+    const ana = await driver.createUser("Ana");
 
     const found = await users.findByEmail("ANA@PetCare.com");
 
@@ -28,30 +19,30 @@ describe("PostgresUserRepository", { tags: ["RF-01"] }, () => {
   });
 
   test("mantém e-mails únicos no banco", async () => {
-    await createUser();
+    await driver.createUser("Ana");
 
-    await expect(createUser()).rejects.toThrow(/duplicate key/);
+    await expect(driver.createUser("Ana")).rejects.toThrow(/duplicate key/);
   });
 });
 
 describe("PostgresSessionRepository", { tags: ["RF-01", "RF-09"] }, () => {
   test("encontra o usuário de uma sessão ativa", async () => {
-    const ana = await createUser();
-    await sessions.create(new Session("token", ana.id));
+    const ana = await driver.createUser("Ana");
+    await driver.createSession(ana, "token");
 
     expect((await sessions.findUser("token"))?.id).toBe(ana.id);
   });
 
   test("ignora sessões expiradas", async () => {
-    const ana = await createUser();
-    await sessions.create(new Session("old-token", ana.id, new Date("2020-01-01")));
+    const ana = await driver.createUser("Ana");
+    await driver.createSession(ana, "old-token", new Date("2020-01-01"));
 
     expect(await sessions.findUser("old-token")).toBeNull();
   });
 
   test("exclui uma sessão", async () => {
-    const ana = await createUser();
-    await sessions.create(new Session("token", ana.id));
+    const ana = await driver.createUser("Ana");
+    await driver.createSession(ana, "token");
 
     await sessions.delete("token");
 
@@ -59,12 +50,12 @@ describe("PostgresSessionRepository", { tags: ["RF-01", "RF-09"] }, () => {
   });
 
   test("remove as sessões de um usuário excluído", async () => {
-    const ana = await createUser();
-    await sessions.create(new Session("token", ana.id));
+    const ana = await driver.createUser("Ana");
+    await driver.createSession(ana, "token");
 
-    await pool.query("DELETE FROM users WHERE id = $1", [ana.id]);
+    await driver.query("DELETE FROM users WHERE id = $1", [ana.id]);
 
-    const { rowCount } = await pool.query("SELECT 1 FROM sessions WHERE token = 'token'");
+    const { rowCount } = await driver.query("SELECT 1 FROM sessions WHERE token = 'token'");
     expect(rowCount).toBe(0);
   });
 });
