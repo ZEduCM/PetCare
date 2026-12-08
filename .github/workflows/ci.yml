@@ -116,7 +116,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: ${{ steps.deploy.outputs.url }}
+      url: https://pet-care-unijui.vercel.app
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
@@ -131,5 +131,4 @@ jobs:
       - name: Build da Vercel
         run: vercel build --prod --token="$VERCEL_TOKEN"
       - name: Publicar em produção
-        id: deploy
-        run: echo "url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
