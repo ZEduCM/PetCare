@@ -53,6 +53,7 @@ const validator = new ZodValidator(
       .string()
       .trim()
       .min(1, messages.requiredFields)
+      .regex(/^\d+(\.\d+)?$/, messages.invalidWeight)
       .refine((weight) => {
         const value = Number(weight);
         return Number.isFinite(value) && value >= 0.1 && value <= 1000;
