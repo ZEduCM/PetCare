@@ -4,8 +4,8 @@
 node_modules/
 
 package-lock.json
-pnpm-lock.yaml
-pnpm-workspace.yaml
+mobile/pnpm-lock.yaml
+mobile/pnpm-workspace.yaml
 
 .next/
 out/

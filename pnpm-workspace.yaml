@@ -1,0 +1,4 @@
+allowBuilds:
+  cypress: false
+  esbuild: false
+  unrs-resolver: false
