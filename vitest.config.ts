@@ -19,6 +19,24 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "./src"),
     },
     sequence: { sequencer: PathOrderSequencer },
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/tests/**"],
+      reporter: ["text", "html", "lcov", "json-summary"],
+      thresholds: {
+        statements: 60,
+        branches: 40,
+        functions: 65,
+        lines: 60,
+        "src/{entities,usecases,controllers,validators,lib,repositories}/**": {
+          statements: 95,
+          branches: 90,
+          functions: 95,
+          lines: 95,
+        },
+      },
+    },
     tags: [
       { name: "RF-01", description: "Cadastro e login de usuário" },
       { name: "RF-02", description: "Cadastro e listagem de pets" },
