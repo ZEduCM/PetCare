@@ -9,7 +9,11 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: [["list"], ["html", { open: "never" }]],
+  reporter: [
+    ...(process.env.CI ? [["github"] as const] : []),
+    ["list"],
+    ["html", { open: "never" }],
+  ],
   use: {
     baseURL,
     locale: "pt-BR",
